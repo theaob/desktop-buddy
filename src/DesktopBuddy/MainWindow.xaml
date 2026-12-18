@@ -28,6 +28,7 @@
             <ContextMenu Opened="OnMenuOpened">
                 <MenuItem x:Name="FocusItem" Header="Start focus timer" Click="OnFocus" />
                 <MenuItem Header="Reminders..." Click="OnReminders" />
+                <MenuItem Header="Statistics..." Click="OnStats" />
                 <MenuItem Header="Settings..." Click="OnSettings" />
                 <MenuItem x:Name="PauseItem" Header="Pause walking" IsCheckable="True" Click="OnPause" />
                 <MenuItem Header="Hide" Click="OnHide" />

@@ -66,6 +66,9 @@ public sealed class BuddySettings
     /// <summary>The user's own reminders, shown in the bubble until clicked.</summary>
     public List<Reminder> Reminders { get; set; } = new();
 
+    /// <summary>The year the New Year's gift was last opened (or the buddy first ran), so it comes once a year.</summary>
+    public int? NewYearGiftOpenedYear { get; set; }
+
     [JsonIgnore]
     public string DisplayName => BuddyName.Display(Name, Breed);
 
@@ -94,6 +97,7 @@ public sealed class BuddySettings
         HomeX = HomeX,
         HomeY = HomeY,
         Reminders = DesktopBuddy.Core.Reminders.Normalized(Reminders),
+        NewYearGiftOpenedYear = NewYearGiftOpenedYear,
     };
 }
 
