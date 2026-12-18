@@ -22,6 +22,8 @@ Reminders: open **Reminders...** from the tray menu (or the buddy's right-click 
 
 New Year's gift: the first time the PC is on in a new year, the buddy hops and holds up a wrapped gift. Click it to unwrap a heartwarming message from your buddy, a different one each year. It comes once a year, on 1 January or the first day after it that the buddy runs. See [the New Year's gift test checklist](docs/new-year-gift-test-checklist.md).
 
+Christmas hat: tick **Christmas hat** in the buddy's right-click menu or the tray menu (or **Wear a Christmas hat** in Settings) to give any buddy a little red hat with a white bobble. Birds get a smaller one. See [the Christmas hat test checklist](docs/christmas-hat-test-checklist.md).
+
 ## Build
 
 Requires the .NET 8 SDK on Windows.

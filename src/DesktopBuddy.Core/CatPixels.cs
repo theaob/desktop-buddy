@@ -40,18 +40,20 @@ public static class Buddies
         Dogs.Contains(breed) ? Species.Dog : Birds.Contains(breed) ? Species.Bird : Species.Cat;
 }
 
-/// <summary>How the cat looks. The default is the original cat as a blue-grey tabby.</summary>
-public readonly record struct CatLook(FurColor Fur, CatPattern Pattern, CatBreed Breed = CatBreed.Original);
+/// <summary>How the cat looks. The default is the original cat as a blue-grey tabby, with no hat on.</summary>
+public readonly record struct CatLook(FurColor Fur, CatPattern Pattern, CatBreed Breed = CatBreed.Original, bool ChristmasHat = false);
 
 /// <summary>
 /// A designed cat's art: its colours, a 30x20 grid for every pose, where a sweat drop fits beside the head,
-/// where a snot bubble hangs off the nose, and where the head sits in the sitting frame for the tray icon.
+/// where a snot bubble hangs off the nose, where the Christmas hat's top-left corner goes (poses with the head upside down have none),
+/// and where the head sits in the sitting frame for the tray icon.
 /// </summary>
 internal sealed record BreedFrames(
     Dictionary<char, uint> Colors,
     Dictionary<CatPose, string[]> Frames,
     Dictionary<CatPose, (int X, int Y)> Sweat,
     Dictionary<CatPose, (int X, int Y)> Nose,
+    Dictionary<CatPose, (int X, int Y)> Hat,
     int IconLeft,
     int IconTop);
 
@@ -1077,12 +1079,118 @@ public static class CatPixels
         [BubblePop] = new[] { (0, 2, BubbleEdge), (2, 2, BubbleEdge), (1, 1, BubbleShine), (0, 0, BubbleEdge), (2, 0, BubbleEdge) },
     };
 
+    /// <summary>
+    /// The Christmas hat, facing right with the tip flopped back over the head and a bobble at the back, drawn over the ears.
+    /// The same art is in tools/cat-art/hat.py, which works out where it sits on the designed buddies. Birds wear a smaller one.
+    /// k = outline, r = red, R = red shade, w = white, W = white shade.
+    /// </summary>
+    private static readonly string[] BigHat =
+    {
+        "....kkkkk...",
+        "kkkkrrrrrRk.",
+        "kwwkrrrrrrRk",
+        "kwWkwwwwwwwk",
+    };
+
+    private static readonly string[] SmallHat =
+    {
+        "...kkkkk..",
+        "kkkkrrrrRk",
+        "kwWkwwwwwk",
+    };
+
+    private static readonly Dictionary<char, uint> HatColors = new()
+    {
+        ['k'] = 0xFF5A1F24,
+        ['r'] = 0xFFD93B3B,
+        ['R'] = 0xFFA8272E,
+        ['w'] = 0xFFFBF8F2,
+        ['W'] = 0xFFD9D6DE,
+    };
+
+    /// <summary>
+    /// Top-left of the hat on the original cat: the brim over the top of the head, between the ears. A row of -1 lets the hat's
+    /// top outline go past the frame edge when there is no room above the head.
+    /// </summary>
+    private static readonly Dictionary<CatPose, (int X, int Y)> Hat = new()
+    {
+        [CatPose.WalkA] = (10, 0),
+        [CatPose.WalkB] = (10, 0),
+        [CatPose.Sit] = (10, 0),
+        [CatPose.SitBlink] = (10, 0),
+        [CatPose.NapA] = (10, 9),
+        [CatPose.NapB] = (10, 9),
+        [CatPose.PettedA] = (10, 0),
+        [CatPose.PettedB] = (10, 0),
+        [CatPose.Dangle] = (10, 0),
+        [CatPose.HeldBelly] = (10, 0),
+        [CatPose.Leap] = (10, 0),
+        [CatPose.CrouchA] = (10, 9),
+        [CatPose.CrouchB] = (10, 9),
+        [CatPose.ScratchA] = (10, 0),
+        [CatPose.ScratchB] = (10, 0),
+        [CatPose.Bat] = (8, 0),
+        [CatPose.LookUp] = (10, 0),
+        [CatPose.FallA] = (10, 0),
+        [CatPose.FallB] = (10, 0),
+        [CatPose.Land] = (10, 9),
+        [CatPose.Drowsy] = (10, 9),
+        [CatPose.Stretch] = (10, 9),
+        [CatPose.Yawn] = (10, 0),
+        [CatPose.SitTail] = (10, 0),
+        [CatPose.GroomA] = (10, 0),
+        [CatPose.GroomB] = (10, 0),
+        [CatPose.Loaf] = (10, 3),
+        [CatPose.LoafBlink] = (10, 3),
+        [CatPose.BellyA] = (10, 9),
+        [CatPose.BellyB] = (10, 9),
+        [CatPose.Startle] = (10, 0),
+        [CatPose.Curl] = (13, 9),
+        [CatPose.RunA] = (10, 0),
+        [CatPose.RunB] = (10, 1),
+        [CatPose.RunC] = (10, 0),
+        [CatPose.RunD] = (10, 1),
+        [CatPose.SquatA] = (10, 0),
+        [CatPose.SquatB] = (10, 0),
+    };
+
+    /// <summary>Where the hat goes on a buddy in a pose, if it wears one there, and which hat.</summary>
+    public static (int X, int Y, IReadOnlyList<string> Art)? HatSpot(CatBreed breed, CatPose pose)
+    {
+        if (breed == CatBreed.Original)
+        {
+            pose = Drawn(Frames, pose);
+            return Hat.TryGetValue(pose, out var spot) ? (spot.X, spot.Y, BigHat) : null;
+        }
+        if (!CatBreedArt.All.TryGetValue(breed, out var art))
+            return null;
+        pose = Drawn(art.Frames, pose);
+        return art.Hat.TryGetValue(pose, out var at) ? (at.X, at.Y, Buddies.SpeciesOf(breed) == Species.Bird ? SmallHat : BigHat) : null;
+    }
+
+    private static void AddHat(uint[] pixels, CatLook look, CatPose pose)
+    {
+        if (!look.ChristmasHat || HatSpot(look.Breed, pose) is not { } hat)
+            return;
+        for (int y = 0; y < hat.Art.Count; y++)
+            for (int x = 0; x < hat.Art[y].Length; x++)
+            {
+                int px = hat.X + x, py = hat.Y + y;
+                if (px is >= 0 and < Width && py is >= 0 and < Height && HatColors.TryGetValue(hat.Art[y][x], out var c))
+                    pixels[py * Width + px] = c;
+            }
+    }
+
     /// <summary>The frame as ARGB pixels, row by row.</summary>
     /// <param name="bubble">Snot bubble size from <see cref="CatAnimation.SnotBubble"/>; ignored on poses with open eyes.</param>
     public static uint[] Argb(CatPose pose, CatLook look = default, bool sweaty = false, int bubble = 0)
     {
         if (look.Breed != CatBreed.Original && CatBreedArt.All.TryGetValue(look.Breed, out var art))
-            return BreedArgb(art, pose, sweaty, bubble);
+        {
+            var drawn = BreedArgb(art, pose, sweaty, bubble);
+            AddHat(drawn, look, pose);
+            return drawn;
+        }
 
         var colors = ColorsFor(look);
         pose = Drawn(Frames, pose);
@@ -1091,6 +1199,7 @@ public static class CatPixels
             foreach (var (x, y) in SweatDrop)
                 pixels[y * Width + x] = colors['q'];
         AddBubble(pixels, bubble, Nose.TryGetValue(pose, out var nose) ? nose : null);
+        AddHat(pixels, look, pose);
         return pixels;
     }
 
@@ -1112,16 +1221,20 @@ public static class CatPixels
                 pixels[(nose.Y - dy) * Width + nose.X + dx] = color;
     }
 
-    /// <summary>A 16x16 icon: the head from the sitting frame, centred vertically.</summary>
+    /// <summary>A 16x16 icon: the head from the sitting frame (hat and all), centred vertically.</summary>
     public static uint[] IconArgb(CatLook look = default)
     {
         const int rows = 12;
-        var head = look.Breed != CatBreed.Original && CatBreedArt.All.TryGetValue(look.Breed, out var art)
-            ? ToArgb(art.Frames[CatPose.Sit], art.Colors, art.IconLeft, art.IconTop, IconSize, rows)
-            : ToArgb(Frames[CatPose.Sit], ColorsFor(look), 11, 0, IconSize, rows);
+        var (left, headTop) = look.Breed != CatBreed.Original && CatBreedArt.All.TryGetValue(look.Breed, out var art)
+            ? (art.IconLeft, art.IconTop)
+            : (11, 0);
+        if (look.ChristmasHat && HatSpot(look.Breed, CatPose.Sit) is { } hat)
+            headTop = Math.Clamp(hat.Y, 0, headTop);   // take the top of the hat in too
+        var frame = Argb(CatPose.Sit, look);
         var icon = new uint[IconSize * IconSize];
         int top = (IconSize - rows) / 2;
-        Array.Copy(head, 0, icon, top * IconSize, head.Length);
+        for (int y = 0; y < rows; y++)
+            Array.Copy(frame, (headTop + y) * Width + left, icon, (top + y) * IconSize, IconSize);
         return icon;
     }
 

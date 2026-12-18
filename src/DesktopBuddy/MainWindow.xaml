@@ -32,6 +32,7 @@
                 <MenuItem Header="Statistics..." Click="OnStats" />
                 <MenuItem Header="Settings..." Click="OnSettings" />
                 <MenuItem x:Name="PauseItem" Header="Pause walking" IsCheckable="True" Click="OnPause" />
+                <MenuItem x:Name="HatItem" Header="Christmas hat" IsCheckable="True" Click="OnHat" />
                 <MenuItem Header="Hide" Click="OnHide" />
                 <MenuItem Header="Diagnostics..." Click="OnDiagnostics" />
                 <Separator />
