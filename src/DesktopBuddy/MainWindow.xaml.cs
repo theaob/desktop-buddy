@@ -235,6 +235,11 @@ public partial class MainWindow : Window
         }
 
         var now = DateTime.Now;
+        if (NewYearGift.StartYear(now, _settings.NewYearGiftOpenedYear) is { } startYear)
+        {
+            _settings.NewYearGiftOpenedYear = startYear;
+            CurrentApp.SaveSettings();
+        }
         if (NewYearGift.IsDue(now, _settings.NewYearGiftOpenedYear))
         {
             BuddyLog.Write("New Year's gift shown.");
@@ -730,7 +735,7 @@ public partial class MainWindow : Window
             $"Focus timer:     {(_focus.IsRunning ? _focus.Display + " left" : "off")}",
             $"Since a break:   {_breaks.WorkedSeconds / 60:0} min of use (reminds every {_settings.BreakEveryMinutes} min)",
             $"Reminders:       {RemindersLine()}",
-            $"New Year gift:   {(_settings.NewYearGiftOpenedYear is { } y ? $"last opened {y}" : "never opened")}",
+            $"New Year gift:   {(_settings.NewYearGiftOpenedYear is { } y ? $"next on first start in {y + 1}" : "on 1 January")}",
             $"Windows:         {Environment.OSVersion.Version}",
             $"Log file:        {BuddyLog.FilePath}");
 

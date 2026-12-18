@@ -1,7 +1,7 @@
 namespace DesktopBuddy.Core;
 
 /// <summary>
-/// On New Year's Day the buddy gives its user a gift: a wrapped box in the bubble that opens,
+/// On the first day of a new year that the PC is on, the buddy gives its user a gift: a wrapped box in the bubble that opens,
 /// on a click, into a heartwarming message. Once a year, and a different message each year.
 /// </summary>
 public static class NewYearGift
@@ -34,11 +34,20 @@ public static class NewYearGift
     };
 
     /// <summary>
-    /// True on New Year's Day when the gift hasn't been opened yet this year.
-    /// <paramref name="openedYear"/> is the year it was last opened, if ever.
+    /// True the first time the buddy runs in a year it hasn't given a gift in yet, so a PC that was
+    /// off on 1 January gets its gift when it's next on. <paramref name="lastYear"/> is the year of the
+    /// last gift, or the year the buddy started counting (see <see cref="StartYear"/>); null means
+    /// neither, and then only 1 January counts.
     /// </summary>
-    public static bool IsDue(DateTime now, int? openedYear) =>
-        now.Month == 1 && now.Day == 1 && openedYear != now.Year;
+    public static bool IsDue(DateTime now, int? lastYear) =>
+        lastYear is { } year ? now.Year > year : now.Month == 1 && now.Day == 1;
+
+    /// <summary>
+    /// The year to remember when nothing is remembered yet and no gift is due, so a buddy first
+    /// started in, say, June doesn't hand out a New Year's gift that day. Null when nothing needs saving.
+    /// </summary>
+    public static int? StartYear(DateTime now, int? lastYear) =>
+        lastYear is null && !IsDue(now, null) ? now.Year : null;
 
     /// <summary>The message for <paramref name="year"/>: a different one each year, in order, round and round.</summary>
     public static string MessageFor(int year)
