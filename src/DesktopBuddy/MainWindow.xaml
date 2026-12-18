@@ -15,7 +15,6 @@
            Width="60" Height="40"
            Stretch="Fill"
            Cursor="Hand"
-           ToolTip="Click to pet, drag to move"
            RenderOptions.BitmapScalingMode="NearestNeighbor"
            RenderTransformOrigin="0.5,0.5"
            MouseLeftButtonDown="OnCatMouseDown"

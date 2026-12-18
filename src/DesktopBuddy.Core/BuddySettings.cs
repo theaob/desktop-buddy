@@ -55,6 +55,9 @@ public sealed class BuddySettings
     /// <summary>Which cat or dog it is. Fur colour and pattern only change the original cat.</summary>
     public CatBreed Breed { get; set; }
 
+    /// <summary>The name the user gave the buddy; empty means it goes by its own (see <see cref="BuddyName"/>).</summary>
+    public string Name { get; set; } = "";
+
     /// <summary>A point on the monitor the cat was last dropped on (physical pixels), so it comes back there.</summary>
     public int? HomeX { get; set; }
 
@@ -62,6 +65,9 @@ public sealed class BuddySettings
 
     /// <summary>The user's own reminders, shown in the bubble until clicked.</summary>
     public List<Reminder> Reminders { get; set; } = new();
+
+    [JsonIgnore]
+    public string DisplayName => BuddyName.Display(Name, Breed);
 
     [JsonIgnore]
     public CatLook Look => new(Fur, Pattern, Breed);
@@ -84,6 +90,7 @@ public sealed class BuddySettings
         Fur = Enum.IsDefined(Fur) ? Fur : default,
         Pattern = Enum.IsDefined(Pattern) ? Pattern : default,
         Breed = Enum.IsDefined(Breed) ? Breed : default,
+        Name = BuddyName.Clean(Name),
         HomeX = HomeX,
         HomeY = HomeY,
         Reminders = DesktopBuddy.Core.Reminders.Normalized(Reminders),

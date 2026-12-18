@@ -72,6 +72,7 @@ public partial class MainWindow : Window
         _settings = settings;
         InitializeComponent();
         CatImage.Source = CatSprite.Frame(CatPose.Sit, settings.Look);
+        ShowName();
         SourceInitialized += OnSourceInitialized;
         _timer.Tick += OnTick;
         _engine.Pooped += OnPooped;
@@ -241,7 +242,7 @@ public partial class MainWindow : Window
         _bubble.ShowReminder(due.Id, due.Text, Reminders.DueCount(reminders, now) - 1);
         _engine.Celebrate();  // a little hop so it gets noticed
         if (UserHidden || _hideReason != null)
-            CurrentApp.Notify("Reminder", due.Text);
+            CurrentApp.Notify($"Reminder from {_settings.DisplayName}", due.Text);
     }
 
     private void OnReminderAcknowledged(Guid id)
@@ -253,6 +254,17 @@ public partial class MainWindow : Window
             CurrentApp.RemindersChanged();
         }
         _nextReminderCheck = 0;  // the next one, if any, shows straight away
+    }
+
+    /// <summary>Puts the buddy's name on its tooltip.</summary>
+    internal void ShowName() => CatImage.ToolTip = $"{_settings.DisplayName}: click to pet, drag to move";
+
+    /// <summary>A happy hop and a hello when the user gives it a new name.</summary>
+    internal void GreetNewName()
+    {
+        BuddyLog.Write("Renamed.");
+        _engine.Celebrate();
+        _bubble?.Say(BuddyName.Greeting(_settings.DisplayName, Species), 4);
     }
 
     /// <summary>The user changed the list; check it again on the next frame.</summary>

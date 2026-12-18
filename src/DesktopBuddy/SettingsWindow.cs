@@ -161,10 +161,32 @@ internal sealed class SettingsWindow : Window
         {
             settings.Breed = value;
             ShowColourChoices();
+            ShowNameHint();
             ShowPreview();
             app.ApplyLook();
         });
         ShowColourChoices();
+
+        // The name applies as you type; the buddy says hello to it once you're done typing.
+        string greetedName = settings.DisplayName;
+        var nameHint = new TextBlock { Foreground = Brushes.Gray, FontSize = 11, Margin = new Thickness(0, 2, 0, 12) };
+        void ShowNameHint() => nameHint.Text = $"Leave empty to call it {BuddyName.DefaultFor(settings.Breed)}.";
+        var name = new TextBox { Text = settings.Name, MaxLength = BuddyName.MaxLength };
+        name.TextChanged += (_, _) =>
+        {
+            settings.Name = BuddyName.Clean(name.Text);
+            app.ApplyName();
+        };
+        void GreetNewName()
+        {
+            if (settings.DisplayName == greetedName)
+                return;
+            greetedName = settings.DisplayName;
+            app.Buddy?.GreetNewName();
+        }
+        name.LostKeyboardFocus += (_, _) => GreetNewName();
+        Closed += (_, _) => GreetNewName();
+        ShowNameHint();
 
         var close = new Button { Content = "Close", IsCancel = true, IsDefault = true, Padding = new Thickness(16, 4, 16, 4), HorizontalAlignment = HorizontalAlignment.Right };
         close.Click += (_, _) => Close();
@@ -188,6 +210,9 @@ internal sealed class SettingsWindow : Window
         panel.Children.Add(breaks);
         panel.Children.Add(focusLabel);
         panel.Children.Add(focus);
+        panel.Children.Add(new TextBlock { Text = "Name" });
+        panel.Children.Add(name);
+        panel.Children.Add(nameHint);
         panel.Children.Add(new TextBlock { Text = "Buddy" });
         panel.Children.Add(breed);
         panel.Children.Add(new TextBlock { Text = "Fur colour (original cat)" });

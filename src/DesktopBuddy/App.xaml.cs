@@ -64,6 +64,20 @@ public partial class App : Application
     {
         SaveSettings();
         _tray?.SetLook(Settings.Look);
+        ShowName();  // a new buddy may go by a different name
+    }
+
+    /// <summary>Saves a new name and shows it on the tray icon and the buddy's tooltip.</summary>
+    internal void ApplyName()
+    {
+        SaveSettings();
+        ShowName();
+    }
+
+    private void ShowName()
+    {
+        _tray?.SetName(Settings.DisplayName);
+        Buddy?.ShowName();
     }
 
     internal void ToggleFocus() => Buddy?.ToggleFocus();
