@@ -14,7 +14,7 @@ To test it before January, turn off **Set the time automatically** in Windows Se
 | 4 | Click the bubble | The buddy hops again and the bubble now says **My gift to you** with a warm message and "Click to close" | |
 | 5 | Click it again | It goes away. Diagnostics shows **last opened** with this year | |
 | 6 | Exit and start the buddy again, still on 1 January | No second gift | |
-| 7 | Set a reminder due on 1 January, then (with a fresh settings file or next year's date) let the gift show | The reminder waits; after you close the gift, the reminder shows straight away | |
+| 7 | While the gift shows (before step 4), add a reminder for a minute away and let it come due | The reminder waits; after you close the gift, it shows straight away |
 | 8 | Set the date to 1 January of the next year | A new gift comes, with a different message from last year's | |
 | 9 | Hide the buddy from the tray, then let the gift come due | A Windows notification says your buddy has a gift for you. Show the buddy: the wrapped gift is waiting | |
 | 10 | Exit before clicking the wrapped gift, start again on 1 January | The wrapped gift shows again, since it wasn't opened | |
