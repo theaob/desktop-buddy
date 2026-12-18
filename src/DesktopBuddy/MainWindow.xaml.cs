@@ -236,12 +236,27 @@ public partial class MainWindow : Window
         var reminders = _settings.Reminders;
         if (_bubble!.ReminderId is { } showing)
         {
-            if (!reminders.Exists(r => r.Id == showing))
+            if (!NewYearGift.IsGiftId(showing) && !reminders.Exists(r => r.Id == showing))
                 _bubble.ClearReminder();
             return;
         }
 
         var now = DateTime.Now;
+        if (NewYearGift.StartYear(now, _settings.NewYearGiftOpenedYear) is { } startYear)
+        {
+            _settings.NewYearGiftOpenedYear = startYear;
+            CurrentApp.SaveSettings();
+        }
+        if (NewYearGift.IsDue(now, _settings.NewYearGiftOpenedYear))
+        {
+            BuddyLog.Write("New Year's gift shown.");
+            _bubble.ShowPinned(NewYearGift.WrappedId, NewYearGift.WrappedTitle, NewYearGift.WrappedText, "Click to open");
+            _engine.Celebrate();
+            if (UserHidden || _hideReason != null)
+                CurrentApp.Notify(NewYearGift.WrappedTitle, "Your buddy has a gift for you.");
+            return;
+        }
+
         if (Reminders.NextDue(reminders, now) is not { } due)
             return;
         BuddyLog.Write("Reminder shown.");
@@ -253,6 +268,22 @@ public partial class MainWindow : Window
 
     private void OnReminderAcknowledged(Guid id)
     {
+        if (id == NewYearGift.WrappedId)
+        {
+            // Unwrapped: show the message, and count this year's gift as given.
+            int year = DateTime.Now.Year;
+            BuddyLog.Write("New Year's gift opened.");
+            _settings.NewYearGiftOpenedYear = year;
+            CurrentApp.SaveSettings();
+            _bubble!.ShowPinned(NewYearGift.OpenedId, NewYearGift.OpenedTitle, NewYearGift.MessageFor(year), "Click to close");
+            _engine.Celebrate();
+            return;
+        }
+        if (id == NewYearGift.OpenedId)
+        {
+            _nextReminderCheck = 0;  // reminders that waited behind the gift show now
+            return;
+        }
         if (Reminders.Acknowledge(_settings.Reminders, id, DateTime.Now))
         {
             BuddyLog.Write("Reminder acknowledged.");
@@ -744,6 +775,7 @@ public partial class MainWindow : Window
             $"Focus timer:     {(_focus.IsRunning ? _focus.Display + " left" : "off")}",
             $"Since a break:   {_breaks.WorkedSeconds / 60:0} min of use (reminds every {_settings.BreakEveryMinutes} min)",
             $"Reminders:       {RemindersLine()}",
+            $"New Year gift:   {(_settings.NewYearGiftOpenedYear is { } y ? $"next on first start in {y + 1}" : "on 1 January")}",
             $"Windows:         {Environment.OSVersion.Version}",
             $"Log file:        {BuddyLog.FilePath}");
 

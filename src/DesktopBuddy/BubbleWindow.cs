@@ -129,13 +129,21 @@ internal sealed class BubbleWindow : Window
 
     /// <summary>Shows a reminder until it's clicked, over whatever was being said.</summary>
     /// <param name="more">How many other reminders are waiting behind this one.</param>
-    public void ShowReminder(Guid id, string text, int more)
+    public void ShowReminder(Guid id, string text, int more) =>
+        ShowPinned(id, "Reminder", text, more > 0 ? $"Click when done ({more} more waiting)" : "Click when done");
+
+    /// <summary>
+    /// Pins the bubble like a reminder, with its own title and hint. Clicking it raises
+    /// <see cref="ReminderAcknowledged"/> with <paramref name="id"/>.
+    /// </summary>
+    public void ShowPinned(Guid id, string title, string text, string hint)
     {
         ReminderId = id;
         Message = text;
         _text.Text = text;
+        _title.Text = title;
+        _hint.Text = hint;
         _title.Visibility = _hint.Visibility = Visibility.Visible;
-        _hint.Text = more > 0 ? $"Click when done ({more} more waiting)" : "Click when done";
         _box.BorderBrush = _tail.Stroke = _accent;
         _box.BorderThickness = new Thickness(2);
         _hideAt = DateTime.MaxValue;
