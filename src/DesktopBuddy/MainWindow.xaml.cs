@@ -747,6 +747,7 @@ public partial class MainWindow : Window
     private void OnMenuOpened(object sender, RoutedEventArgs e)
     {
         PauseItem.IsChecked = _settings.Paused;
+        HatItem.IsChecked = _settings.ChristmasHat;
         FocusItem.Header = FocusMenuText;
     }
 
@@ -777,6 +778,8 @@ public partial class MainWindow : Window
         _settings.Paused = PauseItem.IsChecked;
         CurrentApp.SaveSettings();
     }
+
+    private void OnHat(object sender, RoutedEventArgs e) => CurrentApp.ToggleChristmasHat();
 
     private void OnHide(object sender, RoutedEventArgs e) => UserHidden = true;
 

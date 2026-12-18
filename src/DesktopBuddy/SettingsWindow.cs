@@ -161,10 +161,36 @@ internal sealed class SettingsWindow : Window
         {
             settings.Breed = value;
             ShowColourChoices();
+
+        var hat = new CheckBox { Content = "Wear a Christmas hat", IsChecked = settings.ChristmasHat, Margin = gap };
+        hat.Click += (_, _) =>
+        {
+            settings.ChristmasHat = hat.IsChecked == true;
+            ShowPreview();
+            app.ApplyLook();
+        };
+        Activated += (_, _) =>  // may have changed from a menu
+        {
+            hat.IsChecked = settings.ChristmasHat;
+            ShowPreview();
+        };
             ShowPreview();
             app.ApplyLook();
         });
         ShowColourChoices();
+
+        var hat = new CheckBox { Content = "Wear a Christmas hat", IsChecked = settings.ChristmasHat, Margin = gap };
+        hat.Click += (_, _) =>
+        {
+            settings.ChristmasHat = hat.IsChecked == true;
+            ShowPreview();
+            app.ApplyLook();
+        };
+        Activated += (_, _) =>  // may have changed from a menu
+        {
+            hat.IsChecked = settings.ChristmasHat;
+            ShowPreview();
+        };
 
         var close = new Button { Content = "Close", IsCancel = true, IsDefault = true, Padding = new Thickness(16, 4, 16, 4), HorizontalAlignment = HorizontalAlignment.Right };
         close.Click += (_, _) => Close();
@@ -194,6 +220,7 @@ internal sealed class SettingsWindow : Window
         panel.Children.Add(fur);
         panel.Children.Add(new TextBlock { Text = "Pattern (original cat)" });
         panel.Children.Add(pattern);
+        panel.Children.Add(hat);
         panel.Children.Add(preview);
         panel.Children.Add(close);
         Content = panel;

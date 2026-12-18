@@ -20,6 +20,8 @@ Little messes: every so often the buddy squats and leaves a little pile on the t
 
 Reminders: open **Reminders...** from the tray menu (or the buddy's right-click menu) and add your own, once or every day, every weekday or every week. When one is due the buddy hops and holds it up in an orange-edged bubble that stays, over everything else it might say, until you click it. Several due at once show one after another. If the buddy is hidden, a Windows notification pops up too. Reminders missed while the PC was off show when it's next on. See [the reminders test checklist](docs/reminders-test-checklist.md).
 
+Christmas hat: tick **Christmas hat** in the buddy's right-click menu or the tray menu (or **Wear a Christmas hat** in Settings) to give any buddy a little red hat with a white bobble. Birds get a smaller one. See [the Christmas hat test checklist](docs/christmas-hat-test-checklist.md).
+
 ## Build
 
 Requires the .NET 8 SDK on Windows.
