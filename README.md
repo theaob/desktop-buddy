@@ -20,6 +20,8 @@ Little messes: every so often the buddy squats and leaves a little pile on the t
 
 Reminders: open **Reminders...** from the tray menu (or the buddy's right-click menu) and add your own, once or every day, every weekday or every week. When one is due the buddy hops and holds it up in an orange-edged bubble that stays, over everything else it might say, until you click it. Several due at once show one after another. If the buddy is hidden, a Windows notification pops up too. Reminders missed while the PC was off show when it's next on. See [the reminders test checklist](docs/reminders-test-checklist.md).
 
+New Year's gift: on 1 January the buddy hops and holds up a wrapped gift. Click it to unwrap a heartwarming message from your buddy, a different one each year. It comes once a year; if the PC is off all day, it waits for next year. See [the New Year's gift test checklist](docs/new-year-gift-test-checklist.md).
+
 ## Build
 
 Requires the .NET 8 SDK on Windows.
