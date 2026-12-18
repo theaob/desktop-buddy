@@ -109,6 +109,7 @@ class BirdCanvas(posekit.Canvas):
                     self.put(r0 + i, c, ch)
         rs = [p[0] for p in cells]; cs = [p[1] for p in cells]
         self.headbox = (min(rs), min(cs), max(rs) - min(rs) + 1, max(cs) - min(cs) + 1)
+        self.headflip = flip   # facing left (preening, tucked in): no hat
 
     def tail(self, root, angle, length=None, under=False):
         s = self.s

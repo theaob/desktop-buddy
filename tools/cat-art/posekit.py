@@ -154,6 +154,7 @@ class Canvas:
         if flip: ay = len(rows) - 1 - ay
         c0, r0 = round(self.X(nx)) - ax + dx, round(self.Y(ny)) - ay
         self.headbox = (r0, c0, len(rows), max(len(row) for row in rows))
+        self.headflip = flip   # upside down (rolled on its back): no hat
         for i, row in enumerate(rows):
             for j, ch in enumerate(row):
                 if ch != '.':

@@ -58,6 +58,9 @@ public sealed class BuddySettings
     /// <summary>The name the user gave the buddy; empty means it goes by its own (see <see cref="BuddyName"/>).</summary>
     public string Name { get; set; } = "";
 
+    /// <summary>The buddy wears a Christmas hat. Off unless the user puts it on.</summary>
+    public bool ChristmasHat { get; set; }
+
     /// <summary>A point on the monitor the cat was last dropped on (physical pixels), so it comes back there.</summary>
     public int? HomeX { get; set; }
 
@@ -73,7 +76,7 @@ public sealed class BuddySettings
     public string DisplayName => BuddyName.Display(Name, Breed);
 
     [JsonIgnore]
-    public CatLook Look => new(Fur, Pattern, Breed);
+    public CatLook Look => new(Fur, Pattern, Breed, ChristmasHat);
 
     public BuddySettings Normalized() => new()
     {
@@ -94,6 +97,7 @@ public sealed class BuddySettings
         Pattern = Enum.IsDefined(Pattern) ? Pattern : default,
         Breed = Enum.IsDefined(Breed) ? Breed : default,
         Name = BuddyName.Clean(Name),
+        ChristmasHat = ChristmasHat,
         HomeX = HomeX,
         HomeY = HomeY,
         Reminders = DesktopBuddy.Core.Reminders.Normalized(Reminders),

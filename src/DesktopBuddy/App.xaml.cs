@@ -110,6 +110,13 @@ public partial class App : Application
         Buddy?.ShowName();
     }
 
+    /// <summary>Puts the Christmas hat on or takes it off, from either menu.</summary>
+    internal void ToggleChristmasHat()
+    {
+        Settings.ChristmasHat = !Settings.ChristmasHat;
+        ApplyLook();
+    }
+
     internal void ToggleFocus() => Buddy?.ToggleFocus();
 
     internal void TogglePaused()

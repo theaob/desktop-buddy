@@ -1,7 +1,8 @@
-"""Writes src/DesktopBuddy.Core/CatBreedArt.cs: every pose of the ten designed cats, the nine dogs and the ten birds as pixel grids.
+"""Writes src/DesktopBuddy.Core/CatBreedArt.cs: every pose of the ten designed cats, the nine dogs and the ten birds as pixel grids,
+with where the sweat drop, snot bubble and Christmas hat go in each.
 Run from this folder: python3 export_cs.py"""
 import os
-import posekit, final, drafts, dogkit, dogs, birdkit, birds
+import posekit, final, drafts, dogkit, dogs, birdkit, birds, hat
 
 W, H = posekit.W, posekit.H
 OUT = os.path.join(os.path.dirname(__file__), '..', '..', 'src', 'DesktopBuddy.Core', 'CatBreedArt.cs')
@@ -15,6 +16,7 @@ SWEAT_POSES = [p for group in SWEAT_GROUPS for p in group]
 NOSE_POSES = ['SitBlink', 'NapA', 'NapB', 'Drowsy', 'Curl']
 BUBBLE = [(dx, dy) for dx in range(3) for dy in range(3)]
 FRONT_HEADS = {'bean', 'puff', 'pebble', 'sprout'}
+BIRD_NAMES = {b[0] for b in birds.BIRDS}
 
 def buddies():
     """(enum name, poses, canvas for a pose, renderer of a canvas) for each designed cat and dog.
@@ -81,7 +83,7 @@ def main():
         '    {',
     ]
     for enum, poses, canvas, render in buddies():
-        frames, sweat, nose, palette, drawn = {}, {}, {}, {}, {}
+        frames, sweat, nose, hats, palette, drawn = {}, {}, {}, {}, {}, {}
         icon = (0, 0)
         for pose in poses:
             cv = canvas(pose)
@@ -101,6 +103,8 @@ def main():
                     row += palette[argb]
                 rows.append(row)
             frames[pose] = rows
+            spot = hat.spot(cv, enum in BIRD_NAMES)
+            if spot: hats[pose] = spot
             if pose in SWEAT_POSES:
                 drawn[pose] = (img, cv.headbox)
             if pose in NOSE_POSES:
@@ -134,8 +138,12 @@ def main():
         lines.append('            {')
         lines += [f'                [CatPose.{p}] = ({x}, {y}),' for p, (x, y) in nose.items()]
         lines.append('            },')
+        lines.append('            new Dictionary<CatPose, (int X, int Y)>')
+        lines.append('            {')
+        lines += [f'                [CatPose.{p}] = ({x}, {y}),' for p, (x, y) in hats.items()]
+        lines.append('            },')
         lines.append(f'            IconLeft: {icon[0]}, IconTop: {icon[1]}),')
-        print(f'{enum}: {len(palette)} colours, sweat {len(sweat)}/{len(SWEAT_POSES)}, nose {len(nose)}/{len(NOSE_POSES)}, icon {icon}')
+        print(f'{enum}: {len(palette)} colours, sweat {len(sweat)}/{len(SWEAT_POSES)}, nose {len(nose)}/{len(NOSE_POSES)}, hat {len(hats)}/{len(frames)}, icon {icon}')
         assert len(palette) <= len(CHARS)
     lines += ['    };', '}', '']
     with open(OUT, 'w', newline='\n', encoding='utf-8') as f:
