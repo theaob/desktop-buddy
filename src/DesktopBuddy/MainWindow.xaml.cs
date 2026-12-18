@@ -26,6 +26,7 @@ public partial class MainWindow : Window
     private const double HuntHeightDip = 140;
     private const double MaxLeapDip = 110;
     private const double StartleHopSeconds = 0.35;
+    private const double SaveStatsEverySeconds = 60;
 
     private readonly BuddySettings _settings;
     private readonly BehaviorEngine _engine = new();
@@ -66,6 +67,7 @@ public partial class MainWindow : Window
     private bool _focusSignHidden;   // the user clicked the focus countdown away
     private double _nextReminderCheck;
     private Native.POINT _cursor;
+    private double _nextStatsSave = SaveStatsEverySeconds;
 
     public MainWindow(BuddySettings settings)
     {
@@ -107,6 +109,7 @@ public partial class MainWindow : Window
             _yarnWindow?.Close();
             foreach (var spot in _pileSpots.Values)
                 spot.Window.Close();
+            CurrentApp.SaveStats();
         };
 
         BuddyLog.Write($"Started. Windows {Environment.OSVersion.Version}, monitors: {Native.GetSystemMetrics(Native.SM_CMONITORS)}");
@@ -130,7 +133,9 @@ public partial class MainWindow : Window
         TickReminders(elapsed, userIdle);
 
         bool held = _engine.State == BuddyState.Dragged;
-        if ((UserHidden || _hideReason != null) && !held)
+        bool hidden = (UserHidden || _hideReason != null) && !held;
+        TickStats(elapsed, shown: !hidden, userIdle, now);
+        if (hidden)
         {
             if (Visibility == Visibility.Visible)
                 Visibility = Visibility.Hidden;
@@ -199,6 +204,7 @@ public partial class MainWindow : Window
         if (reminder != null && !_focus.IsRunning)
         {
             BuddyLog.Write("Break reminder shown.");
+            Count(StatEvent.BreakReminder);
             _bubble.Say(reminder, 30);
         }
 
@@ -212,6 +218,7 @@ public partial class MainWindow : Window
         if (_focus.Tick(elapsed))
         {
             BuddyLog.Write("Focus session finished.");
+            Count(StatEvent.FocusDone);
             _engine.Celebrate();
             _bubble.Say("Focus session done. Nice work!", 10);
         }
@@ -249,6 +256,7 @@ public partial class MainWindow : Window
         if (Reminders.Acknowledge(_settings.Reminders, id, DateTime.Now))
         {
             BuddyLog.Write("Reminder acknowledged.");
+            Count(StatEvent.ReminderDone);
             CurrentApp.SaveSettings();
             CurrentApp.RemindersChanged();
         }
@@ -258,8 +266,35 @@ public partial class MainWindow : Window
     /// <summary>The user changed the list; check it again on the next frame.</summary>
     internal void RecheckReminders() => _nextReminderCheck = 0;
 
+    // ---- Statistics ----
+
+    private void Count(StatEvent e) => CurrentApp.Stats.Record(e, DateTime.Now);
+
+    /// <summary>Adds this frame to the time counts, and saves them about once a minute.</summary>
+    private void TickStats(double elapsed, bool shown, double userIdle, double now)
+    {
+        CurrentApp.Stats.AddTime(elapsed, shown, userIdle, DateTime.Now);
+        if (now < _nextStatsSave)
+            return;
+        _nextStatsSave = now + SaveStatsEverySeconds;
+        CurrentApp.SaveStats();
+    }
+
+    /// <summary>Counts the moments worth counting as the buddy moves from one thing to the next.</summary>
+    private static StatEvent? StatFor(BuddyState to) => to switch
+    {
+        BuddyState.Nap => StatEvent.Nap,
+        BuddyState.BellyUp => StatEvent.BellyRub,
+        BuddyState.Pounce => StatEvent.Pounce,
+        BuddyState.Play => StatEvent.Game,     // the yarn ball
+        BuddyState.PlayBow => StatEvent.Game,  // every bone game starts with a play bow
+        _ => null,
+    };
+
     private void OnStateChanged(BuddyState from, BuddyState to)
     {
+        if (StatFor(to) is { } stat)
+            Count(stat);
         if (from == BuddyState.Play)
             _yarnWindow?.Hide();
         if (from == BuddyState.AskBelly)
@@ -422,6 +457,7 @@ public partial class MainWindow : Window
         if (!_poops.Clean(id))
             return;
         BuddyLog.Write($"Cleaned up a pile ({_poops.Count} left).");
+        Count(StatEvent.PileCleaned);
         if (_poops.Count == 0 && _bubble is { Message: null } && _random.NextDouble() < 0.5)
             _bubble.Say(Pick(Lines.Cleaned), 3);
     }
@@ -611,6 +647,7 @@ public partial class MainWindow : Window
                 return;
             // Grabbed near the head it hangs by the scruff; lower down you're holding it under the belly.
             _engine.BeginDrag(_grabOffset.Y < ActualPixelHeight() * 0.45 ? DragGrip.Scruff : DragGrip.Belly);
+            Count(StatEvent.Drag);
         }
 
         Native.SetWindowPos(_hwnd, Native.HWND_TOPMOST, p.X - _grabOffset.X, p.Y - _grabOffset.Y, 0, 0,
@@ -627,7 +664,10 @@ public partial class MainWindow : Window
         if (_engine.State == BuddyState.Dragged)
             DropCat();
         else
+        {
             _engine.Pet();
+            Count(StatEvent.Click);
+        }
         e.Handled = true;
     }
 
@@ -771,6 +811,8 @@ public partial class MainWindow : Window
     private void OnSettings(object sender, RoutedEventArgs e) => CurrentApp.ShowSettings();
 
     private void OnReminders(object sender, RoutedEventArgs e) => CurrentApp.ShowReminders();
+
+    private void OnStats(object sender, RoutedEventArgs e) => CurrentApp.ShowStats();
 
     private void OnPause(object sender, RoutedEventArgs e)
     {
