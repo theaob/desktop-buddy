@@ -27,6 +27,7 @@ internal sealed class TrayIcon : IDisposable
         menu.Items.Add(startup);
         menu.Items.Add(new Forms.ToolStripSeparator());
         menu.Items.Add(new Forms.ToolStripMenuItem("Reminders...", null, (_, _) => app.ShowReminders()));
+        menu.Items.Add(new Forms.ToolStripMenuItem("Statistics...", null, (_, _) => app.ShowStats()));
         menu.Items.Add(new Forms.ToolStripMenuItem("Settings...", null, (_, _) => app.ShowSettings()));
         menu.Items.Add(new Forms.ToolStripMenuItem("Diagnostics...", null, (_, _) => app.Buddy?.ShowDiagnostics()));
         menu.Items.Add(new Forms.ToolStripSeparator());
