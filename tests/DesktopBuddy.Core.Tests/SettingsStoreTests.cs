@@ -161,4 +161,27 @@ public sealed class SettingsStoreTests : IDisposable
 
         Assert.Empty(SettingsStore.Load(SettingsPath).Reminders);
     }
+
+    [Fact]
+    public void Name_saves_and_loads_back_tidied()
+    {
+        SettingsStore.Save(SettingsPath, new BuddySettings { Name = "  Noodle  ", Breed = CatBreed.Mocha });
+
+        var loaded = SettingsStore.Load(SettingsPath);
+
+        Assert.Equal("Noodle", loaded.Name);
+        Assert.Equal("Noodle", loaded.DisplayName);
+    }
+
+    [Fact]
+    public void Missing_or_null_name_falls_back_to_the_buddy_s_own()
+    {
+        Directory.CreateDirectory(_dir);
+        File.WriteAllText(SettingsPath, """{ "Name": null, "Breed": "Skye" }""");
+
+        var loaded = SettingsStore.Load(SettingsPath);
+
+        Assert.Equal("", loaded.Name);
+        Assert.Equal("Skye", loaded.DisplayName);
+    }
 }

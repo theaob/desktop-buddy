@@ -55,6 +55,9 @@ public sealed class BuddySettings
     /// <summary>Which cat or dog it is. Fur colour and pattern only change the original cat.</summary>
     public CatBreed Breed { get; set; }
 
+    /// <summary>The name the user gave the buddy; empty means it goes by its own (see <see cref="BuddyName"/>).</summary>
+    public string Name { get; set; } = "";
+
     /// <summary>The buddy wears a Christmas hat. Off unless the user puts it on.</summary>
     public bool ChristmasHat { get; set; }
 
@@ -68,6 +71,9 @@ public sealed class BuddySettings
 
     /// <summary>The year the New Year's gift was last opened (or the buddy first ran), so it comes once a year.</summary>
     public int? NewYearGiftOpenedYear { get; set; }
+
+    [JsonIgnore]
+    public string DisplayName => BuddyName.Display(Name, Breed);
 
     [JsonIgnore]
     public CatLook Look => new(Fur, Pattern, Breed, ChristmasHat);
@@ -90,6 +96,7 @@ public sealed class BuddySettings
         Fur = Enum.IsDefined(Fur) ? Fur : default,
         Pattern = Enum.IsDefined(Pattern) ? Pattern : default,
         Breed = Enum.IsDefined(Breed) ? Breed : default,
+        Name = BuddyName.Clean(Name),
         ChristmasHat = ChristmasHat,
         HomeX = HomeX,
         HomeY = HomeY,

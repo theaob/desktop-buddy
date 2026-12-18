@@ -45,7 +45,7 @@ internal sealed class TrayIcon : IDisposable
         _notifyIcon = new Forms.NotifyIcon
         {
             Icon = _icon,
-            Text = "Desktop Buddy",
+            Text = TooltipFor(app.Settings.DisplayName),
             ContextMenuStrip = menu,
             Visible = true,
         };
@@ -64,6 +64,11 @@ internal sealed class TrayIcon : IDisposable
         oldIcon.Dispose();
         Native.DestroyIcon(oldHandle);
     }
+
+    /// <summary>The tray tooltip names the buddy.</summary>
+    public void SetName(string name) => _notifyIcon.Text = TooltipFor(name);
+
+    private static string TooltipFor(string name) => $"{name} - Desktop Buddy";
 
     public void Dispose()
     {

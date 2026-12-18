@@ -24,6 +24,8 @@ New Year's gift: the first time the PC is on in a new year, the buddy hops and h
 
 Christmas hat: tick **Christmas hat** in the buddy's right-click menu or the tray menu (or **Wear a Christmas hat** in Settings) to give any buddy a little red hat with a white bobble. Birds get a smaller one. See [the Christmas hat test checklist](docs/christmas-hat-test-checklist.md).
 
+A name: type one in the **Name** box in Settings and the buddy hops and says hello to it. The name shows on the tray icon's and the buddy's tooltips and on reminder notifications. Leave it empty and the buddy goes by its own name (Mocha, Skye, ...) or "Buddy" for the original cat. See [the name test checklist](docs/name-test-checklist.md).
+
 ## Build
 
 Requires the .NET 8 SDK on Windows.
