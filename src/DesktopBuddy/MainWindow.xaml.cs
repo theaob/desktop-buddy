@@ -64,6 +64,7 @@ public partial class MainWindow : Window
     private bool _moving;            // walked this frame; standing still shows a different pose
     private double _lastKickSeconds;
     private bool _focusSignHidden;   // the user clicked the focus countdown away
+    private double _nextReminderCheck;
     private Native.POINT _cursor;
 
     public MainWindow(BuddySettings settings)
@@ -93,6 +94,7 @@ public partial class MainWindow : Window
 
         _bubble = new BubbleWindow();
         _bubble.Dismissed += () => _focusSignHidden = _focus.IsRunning;
+        _bubble.ReminderAcknowledged += OnReminderAcknowledged;
         _yarnWindow = new YarnWindow();
         _yarnWindow.Flicked += direction =>
             _yarn.Kick(direction * _random.Next(300, 500) * VisualTreeHelper.GetDpi(this).DpiScaleX);
@@ -200,6 +202,13 @@ public partial class MainWindow : Window
             _bubble.Say(reminder, 30);
         }
 
+        double now = _clock.Elapsed.TotalSeconds;
+        if (now >= _nextReminderCheck)
+        {
+            _nextReminderCheck = now + 1;
+            TickUserReminders();
+        }
+
         if (_focus.Tick(elapsed))
         {
             BuddyLog.Write("Focus session finished.");
@@ -213,6 +222,41 @@ public partial class MainWindow : Window
                 _bubble.Say(sign, null);
         }
     }
+
+    /// <summary>Shows the oldest due reminder, if the bubble isn't already showing one, and takes down one that was deleted.</summary>
+    private void TickUserReminders()
+    {
+        var reminders = _settings.Reminders;
+        if (_bubble!.ReminderId is { } showing)
+        {
+            if (!reminders.Exists(r => r.Id == showing))
+                _bubble.ClearReminder();
+            return;
+        }
+
+        var now = DateTime.Now;
+        if (Reminders.NextDue(reminders, now) is not { } due)
+            return;
+        BuddyLog.Write("Reminder shown.");
+        _bubble.ShowReminder(due.Id, due.Text, Reminders.DueCount(reminders, now) - 1);
+        _engine.Celebrate();  // a little hop so it gets noticed
+        if (UserHidden || _hideReason != null)
+            CurrentApp.Notify("Reminder", due.Text);
+    }
+
+    private void OnReminderAcknowledged(Guid id)
+    {
+        if (Reminders.Acknowledge(_settings.Reminders, id, DateTime.Now))
+        {
+            BuddyLog.Write("Reminder acknowledged.");
+            CurrentApp.SaveSettings();
+            CurrentApp.RemindersChanged();
+        }
+        _nextReminderCheck = 0;  // the next one, if any, shows straight away
+    }
+
+    /// <summary>The user changed the list; check it again on the next frame.</summary>
+    internal void RecheckReminders() => _nextReminderCheck = 0;
 
     private void OnStateChanged(BuddyState from, BuddyState to)
     {
@@ -659,6 +703,7 @@ public partial class MainWindow : Window
             $"Next pile in:    {(_settings.PoopNowAndThen ? $"{_engine.PoopInSeconds / 60:0.0} min of use ({_poops.Count} on the taskbar)" : "off")}",
             $"Focus timer:     {(_focus.IsRunning ? _focus.Display + " left" : "off")}",
             $"Since a break:   {_breaks.WorkedSeconds / 60:0} min of use (reminds every {_settings.BreakEveryMinutes} min)",
+            $"Reminders:       {RemindersLine()}",
             $"Windows:         {Environment.OSVersion.Version}",
             $"Log file:        {BuddyLog.FilePath}");
 
@@ -671,6 +716,14 @@ public partial class MainWindow : Window
         // With no saved spot, (0, 0) is always on the primary monitor.
         var home = new Native.POINT { X = _settings.HomeX ?? 0, Y = _settings.HomeY ?? 0 };
         return Native.MonitorFromPoint(home, Native.MONITOR_DEFAULTTOPRIMARY);
+    }
+
+    private string RemindersLine()
+    {
+        var now = DateTime.Now;
+        int due = Reminders.DueCount(_settings.Reminders, now);
+        string next = Reminders.Upcoming(_settings.Reminders, now) is { } r ? $"next {r.DueAt:ddd HH:mm}" : "none to come";
+        return $"{_settings.Reminders.Count} set, {due} due, {next}";
     }
 
     private static string YesNo(bool? value) => value switch { true => "yes", false => "no", null => "?" };
@@ -716,6 +769,8 @@ public partial class MainWindow : Window
     private void OnFocus(object sender, RoutedEventArgs e) => ToggleFocus();
 
     private void OnSettings(object sender, RoutedEventArgs e) => CurrentApp.ShowSettings();
+
+    private void OnReminders(object sender, RoutedEventArgs e) => CurrentApp.ShowReminders();
 
     private void OnPause(object sender, RoutedEventArgs e)
     {

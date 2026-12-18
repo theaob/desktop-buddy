@@ -18,6 +18,8 @@ Belly scratches: every so often the cat rolls onto its back and asks for belly s
 
 Little messes: every so often the buddy squats and leaves a little pile on the taskbar (a white splat for birds). Click it to clean it up. It never leaves more than three; with three lying around it asks you to tidy up instead. There's a Settings toggle to turn it off. See [the little messes test checklist](docs/poop-test-checklist.md).
 
+Reminders: open **Reminders...** from the tray menu (or the buddy's right-click menu) and add your own, once or every day, every weekday or every week. When one is due the buddy hops and holds it up in an orange-edged bubble that stays, over everything else it might say, until you click it. Several due at once show one after another. If the buddy is hidden, a Windows notification pops up too. Reminders missed while the PC was off show when it's next on. See [the reminders test checklist](docs/reminders-test-checklist.md).
+
 ## Build
 
 Requires the .NET 8 SDK on Windows.
