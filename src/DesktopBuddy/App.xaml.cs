@@ -10,6 +10,7 @@ public partial class App : Application
     private bool _ownsSingleInstance;
     private TrayIcon? _tray;
     private SettingsWindow? _settingsWindow;
+    private RemindersWindow? _remindersWindow;
 
     internal static string SettingsPath { get; } = Path.Combine(
         Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "DesktopBuddy", "settings.json");
@@ -89,6 +90,26 @@ public partial class App : Application
         _settingsWindow.Show();
         _settingsWindow.Activate();
     }
+
+    internal void ShowReminders()
+    {
+        if (_remindersWindow is null)
+        {
+            _remindersWindow = new RemindersWindow(this);
+            _remindersWindow.Closed += (_, _) => _remindersWindow = null;
+        }
+        _remindersWindow.Show();
+        _remindersWindow.Activate();
+    }
+
+    /// <summary>The reminder list changed: save it, refresh the reminders window and let the buddy look again.</summary>
+    internal void RemindersChanged()
+    {
+        _remindersWindow?.Refresh();
+        Buddy?.RecheckReminders();
+    }
+
+    internal void Notify(string title, string text) => _tray?.Notify(title, text);
 
     internal void Quit()
     {

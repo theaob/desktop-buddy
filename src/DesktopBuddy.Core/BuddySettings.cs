@@ -60,6 +60,9 @@ public sealed class BuddySettings
 
     public int? HomeY { get; set; }
 
+    /// <summary>The user's own reminders, shown in the bubble until clicked.</summary>
+    public List<Reminder> Reminders { get; set; } = new();
+
     [JsonIgnore]
     public CatLook Look => new(Fur, Pattern, Breed);
 
@@ -83,6 +86,7 @@ public sealed class BuddySettings
         Breed = Enum.IsDefined(Breed) ? Breed : default,
         HomeX = HomeX,
         HomeY = HomeY,
+        Reminders = DesktopBuddy.Core.Reminders.Normalized(Reminders),
     };
 }
 

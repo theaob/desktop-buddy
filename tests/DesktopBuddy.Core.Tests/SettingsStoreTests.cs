@@ -137,4 +137,28 @@ public sealed class SettingsStoreTests : IDisposable
         Assert.Equal(CatBreed.Peaches, loaded.Breed);
         Assert.False(loaded.PlayWithBone);
     }
+
+    [Fact]
+    public void Reminders_load_back()
+    {
+        var due = new DateTime(2026, 12, 18, 14, 30, 0, DateTimeKind.Local);
+        var reminder = new Reminder { Text = "Stand-up", DueAt = due, Repeat = ReminderRepeat.Weekdays };
+        SettingsStore.Save(SettingsPath, new BuddySettings { Reminders = { reminder } });
+
+        var loaded = Assert.Single(SettingsStore.Load(SettingsPath).Reminders);
+
+        Assert.Equal(reminder.Id, loaded.Id);
+        Assert.Equal("Stand-up", loaded.Text);
+        Assert.Equal(due, loaded.DueAt);
+        Assert.Equal(ReminderRepeat.Weekdays, loaded.Repeat);
+    }
+
+    [Fact]
+    public void Settings_without_reminders_load_an_empty_list()
+    {
+        Directory.CreateDirectory(_dir);
+        File.WriteAllText(SettingsPath, "{ \"WalkSpeed\": 2, \"Reminders\": null }");
+
+        Assert.Empty(SettingsStore.Load(SettingsPath).Reminders);
+    }
 }
