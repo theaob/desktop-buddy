@@ -5,7 +5,7 @@ gallop, preening instead of grooming, and bird-only extras (pecking, singing, fl
 Regions: B back, C breast, H head, A cap, G cheek/face, M mask/eye stripe, R crest, W wing, P flight
 feathers, V far wing, T tail, L/N near/far leg, k beak, q lower beak, m open mouth, K eye, Y eye ring,
 x closed eye, h heart, z sleep mark.
-Run from this folder: python3 birds.py <outdir>"""
+birds.py draws them at 48x32 with new heads and beaks."""
 import math, os, sys
 import posekit
 from posekit import W, H, GROUND

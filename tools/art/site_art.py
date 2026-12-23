@@ -1,61 +1,33 @@
-"""Renders the animated GIFs for the project website (site/assets) from the app's own pixel art.
-
-It reads the frames straight out of the C# files the app ships (CatPixels.cs for the original cat,
-CatBreedArt.cs for the other ten), so the website always shows exactly the cats in the app.
+"""Renders the animated GIFs for the project website (site/assets) with the same art scripts that write the app's art
+(export_cs.py), so the website always shows the buddies as the app draws them.
 
     python3 site_art.py            # writes ../../site/assets
 """
-import os, re, sys
+import os, sys
 from PIL import Image, ImageDraw
+import export_cs, hires
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-CORE = os.path.join(HERE, '..', '..', 'src', 'DesktopBuddy.Core')
 OUT = sys.argv[1] if len(sys.argv) > 1 else os.path.join(HERE, '..', '..', 'site', 'assets')
-W, H = 30, 20
+W, H = hires.W, hires.H
 FRAME_MS = 200
+Z = 3
 
-ROW = re.compile(r'"([^"]{%d})"' % W)
-POSE = re.compile(r'\[CatPose\.(\w+)\]\s*=\s*new\[\]\s*\{(.*?)\}', re.S)
-COLOR = re.compile(r"\['(.)'\]\s*=\s*0x([0-9A-Fa-f]{8})")
+class Buddy:
+    """A buddy's frames, drawn once each."""
+    def __init__(self, draw):
+        self.draw, self.cache = draw, {}
+    def frame(self, pose):
+        if pose not in self.cache:
+            cv, px = self.draw(pose)
+            self.cache[pose] = (cv, hires.to_image({p: hires.resolve(c) for p, c in px.items()}))
+        return self.cache[pose]
 
-def argb(hex8):
-    v = int(hex8, 16)
-    return ((v >> 16) & 255, (v >> 8) & 255, v & 255, (v >> 24) & 255)
-
-def poses(text):
-    out = {}
-    for name, body in POSE.findall(text):
-        rows = ROW.findall(body)
-        if len(rows) == H: out[name] = rows
-    return out
-
-def original_cat():
-    """The original cat in its default look: a blue-grey tabby (CatPixels.ColorsFor(default))."""
-    src = open(os.path.join(CORE, 'CatPixels.cs'), encoding='utf-8').read()
-    fur, dark, light = '#8E9AB4', '#6A7492', '#B9C3DA'
-    hx = lambda s: (int(s[1:3], 16), int(s[3:5], 16), int(s[5:7], 16), 255)
-    pal = {'k': '#2A2433', 'f': fur, 'd': dark, 't': dark, 's': fur, 'a': fur, 'b': dark, 'l': light,
-           'c': '#F4EADD', 'p': '#F2A0B2', 'g': '#6CD09A', 'w': '#FFFFFF', 'r': '#E0564F', 'y': '#F5C542',
-           'h': '#E5484D', 'z': '#7FB2F0', 'q': '#8FD0F5'}
-    frames = src[src.index('Dictionary<CatPose, string[]> Frames'):]
-    return {k: hx(v) for k, v in pal.items()}, poses(frames)
-
-def breed_cats():
-    src = open(os.path.join(CORE, 'CatBreedArt.cs'), encoding='utf-8').read()
-    parts = re.split(r'\[CatBreed\.(\w+)\]\s*=\s*new\(', src)[1:]
-    cats = {}
-    for name, body in zip(parts[::2], parts[1::2]):
-        pal_end = body.index('new Dictionary<CatPose')
-        cats[name] = ({k: argb(v) for k, v in COLOR.findall(body[:pal_end])}, poses(body[pal_end:]))
-    return cats
+def buddies():
+    return {name: Buddy(draw) for name, _, draw, _ in export_cs.buddies()}
 
 def sprite(cat, pose, z):
-    pal, fr = cat
-    img = Image.new('RGBA', (W, H), (0, 0, 0, 0))
-    for r, row in enumerate(fr[pose]):
-        for c, ch in enumerate(row):
-            if ch in pal: img.putpixel((c, r), pal[ch])
-    return img.resize((W * z, H * z), Image.NEAREST)
+    return cat.frame(pose)[1].resize((W * z, H * z), Image.NEAREST)
 
 def save_gif(path, frames):
     """frames: list of (RGBA image, ms). Fully transparent pixels stay transparent."""
@@ -72,12 +44,12 @@ def seq(*steps):
     """steps: (pose, frames to hold). Expands to a flat list of poses, one per 0.2 s."""
     return [p for pose, n in steps for p in [pose] * n]
 
-def loop(cat, poses_, z=4):
+def loop(cat, poses_, z=Z):
     return [(sprite(cat, p, z), FRAME_MS) for p in poses_]
 
 # ---- the hero: a cat living on a Windows-style taskbar ----
 
-def taskbar_scene(cat, z=4, width=760):
+def taskbar_scene(cat, z=Z, width=760):
     bar_h, sky_h = 12 * z, H * z + 6 * z
     hgt = sky_h + bar_h
     def backdrop():
@@ -108,7 +80,7 @@ def taskbar_scene(cat, z=4, width=760):
     def add(pose, x, n=1):
         for _ in range(n):
             f = bg.copy(); f.alpha_composite(sprite(cat, pose, z), (int(x), ground)); frames.append((f, FRAME_MS))
-    step = 2.5 * z
+    step = 4 * z
     x = -W * z
     walk = ['WalkA', 'WalkB']
     i = 0
@@ -122,19 +94,21 @@ def taskbar_scene(cat, z=4, width=760):
     for pose, n in [('Stretch', 5), ('Sit', 3), ('LookUp', 4), ('CrouchA', 1), ('CrouchB', 1),
                     ('CrouchA', 1), ('CrouchB', 1)]:
         add(pose, x, n)
-    add('Leap', x, 1); x += 6 * z; add('Leap', x, 1); x += 6 * z; add('Land', x, 3)
+    add('Leap', x, 1); x += 10 * z; add('Leap', x, 1); x += 10 * z; add('Land', x, 3)
     run = ['RunA', 'RunB', 'RunC', 'RunD']
     i = 0
     while x < width:
-        add(run[i % 4], x); x += 5 * z; i += 1
+        add(run[i % 4], x); x += 8 * z; i += 1
     add('WalkA', width, 3)  # a beat with the bar empty before it loops
     return frames
 
 def main():
     os.makedirs(os.path.join(OUT, 'cats'), exist_ok=True)
     os.makedirs(os.path.join(OUT, 'moves'), exist_ok=True)
-    original = original_cat()
-    cats = {'Original': original, **breed_cats()}
+    hires.STRICT = True
+    every = buddies()
+    original = every['Original']
+    cats = {name: every[name] for name, *_ in export_cs.cats.CATS}
 
     save_gif(os.path.join(OUT, 'hero.gif'), taskbar_scene(original))
 
@@ -161,10 +135,13 @@ def main():
     og = Image.new('RGBA', (1200, 630), (236, 240, 248, 255))
     d = ImageDraw.Draw(og)
     d.rectangle([0, 470, 1200, 630], fill=(32, 34, 46, 255))
-    og.alpha_composite(sprite(original, 'Sit', 14), (600 - W * 7, 470 - H * 14))
+    og.alpha_composite(sprite(original, 'Sit', 9), (600 - W * 9 // 2, 470 - H * 9))
     og.convert('RGB').save(os.path.join(OUT, 'og.png'))
     # favicon: the sitting cat's head
-    icon = sprite(original, 'Sit', 1).crop((11, 0, 27, 16)).resize((64, 64), Image.NEAREST)
+    cv, img = original.frame('Sit')
+    r0, c0, h, w = cv.headbox
+    left = max(0, min(W - 24, c0 + w // 2 - 12))
+    icon = img.crop((left, max(0, r0 - 1), left + 24, max(0, r0 - 1) + 24)).resize((96, 96), Image.NEAREST)
     icon.save(os.path.join(OUT, 'favicon.png'))
 
 if __name__ == '__main__':

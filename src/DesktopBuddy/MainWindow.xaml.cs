@@ -464,7 +464,7 @@ public partial class MainWindow : Window
 
     // Sprite column just under the raised tail in the squat poses, counted from the buddy's back end.
     // A bird's body is shorter and sits further forward in the frame.
-    private int TailColumn => Species == Species.Bird ? 11 : 8;
+    private int TailColumn => Species == Species.Bird ? 17 : 12;
 
     /// <summary>The squat is done: leave a pile just behind the cat.</summary>
     private void OnPooped()

@@ -1,6 +1,6 @@
 """Dog buddies on the cat pose kit: same 30x20 frame, same 36 poses (so they map onto the app's CatPose set),
 with dog heads (longer muzzles, a stop, dog ears), dog tails and panting while running.
-Run from this folder: python3 dogkit.py <outdir>"""
+dogs.py draws them at 48x32 with new heads; the head templates here are no longer drawn."""
 import math, os, sys
 import posekit
 from posekit import W, H
