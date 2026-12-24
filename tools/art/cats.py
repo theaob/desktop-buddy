@@ -24,8 +24,24 @@ HEADSETS = {
     'original': dict(size=1.0, cr=(6.6, 5.6), ch=(-0.4, 2.1, 7.2, 3.8), ear=(4.8, -9.4), far=(-5.4, -9.0), big=True, collar=True),
 }
 
+def toon_eyes(h, x, y, variant):
+    """The cartoon cats' big round eyes, each with two shines, and pink blush under them."""
+    fx = x - 6
+    if variant in ('open', 'pant'):
+        h.stamp(x - 1, y - 1, [".KK.", "K11K", "K1KK", "K222", ".22."])
+        h.stamp(fx, y - 1, [".KK", "K1K", "KK2", "222", ".2."])
+    elif variant == 'up':
+        h.stamp(x - 1, y - 2, [".11.", "K222", "K222", ".KK."])
+        h.stamp(fx, y - 2, [".1.", "222", "222", ".KK"])
+    else:   # closed, yawn, happy: content arcs
+        h.stamp(x - 1, y + 1, [".KK.", "K..K"])
+        h.stamp(fx - 1, y + 1, [".KK.", "K..K"])
+    h.stamp(x - 1, y + 3, ["pp"])
+    h.stamp(fx, y + 3, ["p"])
+
 def eyes(cv, h, x, y, variant, big):
     """Both eyes: the near one at x, the far one 5 pixels behind it."""
+    if cv.toon: return toon_eyes(h, x, y, variant)
     fx = x - 5
     if variant in ('open', 'pant'):
         h.stamp(x, y, ["KK", "1K", "22"])
@@ -42,7 +58,7 @@ def eyes(cv, h, x, y, variant, big):
 
 def cat_head(cv, nx, ny, variant='open', flip=False, dx=0):
     hs = HEADSETS[cv.headset]
-    z = hs['size']
+    z = hs['size'] * (TOON_HEAD if cv.toon else 1.0)
     x0, y0 = cv.neck(nx, ny)
     cx, cy = x0 + 3.6 * z + dx * hires.S, y0 - 3.2 * z + cv.head_drop
     h = Cells()
@@ -211,21 +227,25 @@ class Realistic(hires.Style):
         self.features = features(eye)
 
 class Cartoon(Realistic):
-    light, dark, seam = 0.22, 0.40, 0.55
+    """Flat colours with only a touch of light and shade, and one thick dark outline."""
+    light, dark, seam = 0.12, 0.22, 0.55
     ink = hexc('#2A1E28')
+    def __init__(self, eye):
+        super().__init__(eye)
+        self.features = dict(self.features, p=hexc('#F6A0B0'))
 
 # name, description, canvas options, cartoon?, coat
 CATS = [
     ('Original', 'The first desktop buddy: a round-faced cat with a red collar and a gold bell', dict(head='original'), True, OriginalCoat()),
-    ('BeanCartoon', 'Chunky ginger, round face, white socks', dict(head='bean', chunk=1.3, legw=1.2), True,
+    ('BeanCartoon', 'Chunky ginger, round face, white socks', dict(head='bean', chunk=1.3, legw=1.2, toon=True), True,
      Coat('#EE9A48', '#C96E2C', eye='#6BBF59', pattern='socks')),
-    ('WispCartoon', 'Lanky black cat, tall ears, amber eyes', dict(head='wisp', chunk=0.85, legw=0.8), True,
+    ('WispCartoon', 'Lanky black cat, tall ears, amber eyes', dict(head='wisp', chunk=0.85, legw=0.8, toon=True), True,
      Coat('#3E3949', cream='#3E3949', eye='#F2B43A', pattern='solid')),
-    ('PuffCartoon', 'Fluffy colorpoint, dark mask, blue eyes', dict(head='puff', chunk=1.15), True,
+    ('PuffCartoon', 'Fluffy colorpoint, dark mask, blue eyes', dict(head='puff', chunk=1.15, toon=True), True,
      Coat('#F1E4CC', cream='#FBF4E6', eye='#5FAEF0', pattern='point', points='#6E4E3E')),
-    ('PebbleCartoon', 'Tuxedo with a white blaze and teal bandana', dict(head='pebble', accessory=True), True,
+    ('PebbleCartoon', 'Tuxedo with a white blaze and teal bandana', dict(head='pebble', accessory=True, toon=True), True,
      Coat('#34303E', cream='#F7F4F0', eye='#7CCB6A', pattern='tuxedo')),
-    ('SproutCartoon', 'Calico kitten with a leaf sprout', dict(head='sprout', kind='kitten'), True,
+    ('SproutCartoon', 'Calico kitten with a leaf sprout', dict(head='sprout', toon=True), True,
      Coat('#FBF6EE', cream='#FFFFFF', eye='#8FA9C8', pattern='calico', patches=('#E8924A', '#3E3846'))),
     ('BeanRealistic', 'Ginger tabby with white paws', dict(head='adult'), False,
      Coat('#E4924A', '#B8662E', cream='#F8EBDC', eye='#9CC05A', pattern='socks')),
@@ -254,12 +274,20 @@ def fluff(cv):
     for (x, y), q in add.items():
         cv.g[y][x] = q
 
+# The cartoon cats are drawn chibi: a small, low body (the kitten build) under a much bigger, rounder head.
+TOON_HEAD = 1.22
+
 def pose_canvas(name, opts, drop=0):
     o = dict(opts)
-    kind = o.pop('kind', 'adult')
+    toon = o.pop('toon', False)
+    kind = 'kitten' if toon else o.pop('kind', 'adult')
+    o.pop('kind', None)
     cv = CatCanvas(kind, **o)
+    cv.toon = toon
     cv.headc, cv.head_drop = None, drop
     posekit.POSES[name](cv)
+    if toon:   # hearts float clear of the bigger head
+        cv.props = [(l, r, min(hires.W - len(r[0]), x + 3), max(0, y - 1)) if l == 'h' else (l, r, x, y) for l, r, x, y in cv.props]
     return cv
 
 def fitted(make, name, airborne):

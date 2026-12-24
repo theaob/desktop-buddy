@@ -10,7 +10,7 @@ Slate, Nugget and Rosehip). The app shows them at 2x, 96x64.
 - `hires.py`: the drawing kit. It draws those pose shapes 1.6 times finer on the 48x32 grid, fits the pose into the frame,
   and colours it: light along the top edges, shade along the bottom, a seam where a near part overlaps a far one, and an
   outline in a deep shade of whatever it surrounds (the cartoon cats get one dark outline instead).
-- `cats.py`, `dogs.py`, `birds.py`: the heads, faces, ears, beaks and crests drawn where each pose puts them, and every
+- `cats.py`, `dogs.py`, `birds.py`: the heads (the cartoon cats are chibi: a kitten-sized body under a bigger head with big eyes and blush, in flat colours with one dark outline), faces, ears, beaks and crests drawn where each pose puts them, and every
   buddy's coat or plumage. The original cat's colours are kept as recipes (a coat role plus steps), so the app can colour it
   in the fur colour and pattern picked in Settings (`Recipe` in `CatPixels.cs` does the same steps as `hires.py`).
 - `extras.py`: the Christmas hat, sweat drop and snot bubble. `python3 extras.py <folder>` writes a sheet of every buddy
