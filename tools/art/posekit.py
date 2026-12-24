@@ -1,6 +1,6 @@
-"""Full pose set for the realistic cats, at the app's 30x20 sprite size.
-Bodies, legs and tails are drawn from simple shapes; heads are hand-drawn pixel templates.
-Each pose is a grid of body-part regions; real.py's coats and shading colour it."""
+"""Every pose of the four-legged buddies, written in the coordinates of the original 30x20 frame: where the body,
+legs, tail and head go. hires.py draws the same shapes on the 48x32 grid, and cats.py and dogs.py draw new heads
+where these poses put them (the old head templates here are no longer drawn)."""
 import math
 
 W, H = 30, 20

@@ -28,7 +28,7 @@ public class CatTests
     }
 
     [Fact]
-    public void Tray_icon_is_16_by_16_and_not_empty()
+    public void Tray_icon_is_square_and_not_empty()
     {
         var icon = CatPixels.IconArgb();
 
@@ -69,10 +69,12 @@ public class CatTests
     [Fact]
     public void Solid_cat_has_no_stripes()
     {
-        var colors = CatPixels.ColorsFor(new CatLook(FurColor.Ginger, CatPattern.Solid));
+        var solid = new CatLook(FurColor.Ginger, CatPattern.Solid);
+        var roles = CatPixels.RoleColors(solid);
 
-        Assert.Equal(colors['f'], colors['d']);
-        Assert.Equal(colors['f'], colors['t']);
+        Assert.Equal(roles['f'], roles['d']);
+        Assert.Equal(roles['f'], roles['b']);
+        Assert.True(CatPixels.Argb(CatPose.WalkA, solid).Distinct().Count() < CatPixels.Argb(CatPose.WalkA, new CatLook(FurColor.Ginger, CatPattern.Tabby)).Distinct().Count());
     }
 
     [Fact]

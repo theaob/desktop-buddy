@@ -12,7 +12,7 @@
         SizeToContent="WidthAndHeight">
     <!-- Transparent pixels of a layered window are click-through, so only the cat itself takes clicks. -->
     <Image x:Name="CatImage"
-           Width="60" Height="40"
+           Width="96" Height="64"
            Stretch="Fill"
            Cursor="Hand"
            RenderOptions.BitmapScalingMode="NearestNeighbor"
