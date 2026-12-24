@@ -24,35 +24,42 @@ HEADSETS = {
     'original': dict(size=1.0, cr=(6.6, 5.6), ch=(-0.4, 2.1, 7.2, 3.8), ear=(4.8, -9.4), far=(-5.4, -9.0), big=True, collar=True),
 }
 
+# Eyes, facing right. Both eyes are the same shape, with the pupil (K) on the side they look towards, a shine (1)
+# at the top and the iris colour (2) round it, so the buddy looks ahead rather than down or cross-eyed.
+EYE_OPEN = ["1K", "2K", "22"]
+EYE_UP = ["KK", "21", "22"]
+TOON_OPEN = [".KK.", "K1KK", "KKKK", "K22K", ".KK."]
+TOON_UP = [".KK.", "K22K", "K1KK", ".KK."]
+
 def toon_eyes(h, x, y, variant):
-    """The cartoon cats' big round eyes, each with two shines, and pink blush under them."""
+    """The cartoon cats' big round eyes, the same shape on both sides, and pink blush under them."""
     fx = x - 6
     if variant in ('open', 'pant'):
-        h.stamp(x - 1, y - 1, [".KK.", "K11K", "K1KK", "K222", ".22."])
-        h.stamp(fx, y - 1, [".KK", "K1K", "KK2", "222", ".2."])
+        h.stamp(x - 1, y - 1, TOON_OPEN)
+        h.stamp(fx, y - 1, TOON_OPEN)
     elif variant == 'up':
-        h.stamp(x - 1, y - 2, [".11.", "K222", "K222", ".KK."])
-        h.stamp(fx, y - 2, [".1.", "222", "222", ".KK"])
+        h.stamp(x - 1, y - 2, TOON_UP)
+        h.stamp(fx, y - 2, TOON_UP)
     else:   # closed, yawn, happy: content arcs
         h.stamp(x - 1, y + 1, [".KK.", "K..K"])
         h.stamp(fx - 1, y + 1, [".KK.", "K..K"])
     h.stamp(x - 1, y + 3, ["pp"])
-    h.stamp(fx, y + 3, ["p"])
+    h.stamp(fx, y + 3, ["pp"])
 
 def eyes(cv, h, x, y, variant, big):
     """Both eyes: the near one at x, the far one 5 pixels behind it."""
     if cv.toon: return toon_eyes(h, x, y, variant)
     fx = x - 5
     if variant in ('open', 'pant'):
-        h.stamp(x, y, ["KK", "1K", "22"])
-        h.stamp(fx, y, ["KK", "K1", "22"])
+        h.stamp(x, y, EYE_OPEN)
+        h.stamp(fx, y, EYE_OPEN)
     elif variant == 'up':
-        h.stamp(x, y - 1, ["12", "22", "KK"])
-        h.stamp(fx, y - 1, ["21", "22", "KK"])
+        h.stamp(x, y - 1, EYE_UP)
+        h.stamp(fx, y - 1, EYE_UP)
     elif variant == 'happy':   # smiling eyes, curved up
         h.stamp(x - 1, y + 1, [".KK.", "K..K"])
         h.stamp(fx - 1, y + 1, [".KK.", "K..K"])
-    else:   # closed, yawn
+    else:   # closed, yawn: a soft line where the eye was
         h.stamp(x, y + 1, ["KK"])
         h.stamp(fx, y + 1, ["KK"])
 
@@ -186,7 +193,7 @@ class Coat:
         if pat == 'tuxedo':
             if paw(cv, x, y) or blaze(cv, x, y): return self.cream
         if pat == 'calico':
-            if p in 'BJTLNEF' or (p == 'H' and cv.headc and (x + 0.5 < cv.headc[0] - 1 or y + 0.5 < cv.headc[1] - 3)):
+            if p in 'BJTLNEF' or (p == 'H' and cv.headc and (y + 0.5 < cv.headc[1] - 3.5 or x + 0.5 < cv.headc[0] - 6.5)):
                 v = blob(x, y)
                 if v > 1.0: return self.patches[0]
                 if v < -1.1: return self.patches[1]

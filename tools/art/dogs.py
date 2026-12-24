@@ -66,18 +66,19 @@ def dog_head(cv, nx, ny, variant='open', flip=False, dx=0):
     ears(h, kind, z, front=True)
     # eyes: the near one, and a little of the far one past the stop
     ex, ey = round(1.4 * z), round(-2.2 * z)
+    # both eyes the same: shine, pupil on the side the dog looks towards, iris round it
     if variant in ('open', 'pant'):
-        h.stamp(ex, ey, ["KK", "1K"])
-        h.stamp(ex - 4, ey, ["K", "K"])
+        h.stamp(ex, ey, ["1K", "2K"])
+        h.stamp(ex - 4, ey, ["1K", "2K"])
     elif variant == 'up':
-        h.stamp(ex, ey - 1, ["1K", "KK"])
-        h.stamp(ex - 4, ey - 1, ["K", "K"])
+        h.stamp(ex, ey - 1, ["KK", "21"])
+        h.stamp(ex - 4, ey - 1, ["KK", "21"])
     elif variant == 'happy':
         h.stamp(ex - 1, ey, [".KK", "K.."])
-        h.stamp(ex - 4, ey + 1, ["K"])
+        h.stamp(ex - 5, ey, [".KK", "K.."])
     else:
         h.stamp(ex, ey + 1, ["KK"])
-        h.stamp(ex - 4, ey + 1, ["K"])
+        h.stamp(ex - 4, ey + 1, ["KK"])
     nx_, ny_ = spec['nose']
     nx_, ny_ = round(nx_ * z), round(ny_ * z)
     h.stamp(nx_ - 1, ny_, ["nn", "nn"])
@@ -128,7 +129,7 @@ def back(cv, x, y, depth=3.2):
     return n < depth and cv.g[y][x] in 'BJ'
 
 class DogCoat:
-    def __init__(self, fur, muzzle=None, chest=None, eye='#3A2418', pattern=None, dark=None, white='#F4F1EA'):
+    def __init__(self, fur, muzzle=None, chest=None, eye='#7A4A26', pattern=None, dark=None, white='#F4F1EA'):
         self.fur, self.muzzle = hexc(fur), hexc(muzzle or fur)
         self.chest = hexc(chest or fur)
         self.eye, self.pattern = hexc(eye), pattern or ()

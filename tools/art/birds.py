@@ -69,9 +69,12 @@ class BirdCanvas(birdkit.BirdCanvas, hires.HiCanvas):
                 h.line([(0.2 * R, -0.75 * R), (ox * k * hires.S * 1.1, -0.85 * R + oy * k * hires.S * 1.1)], 1.6, 1.2, 'R')
         if tuck: eye = 'closed'
         ex, ey = round(R * s.get('eyex', 0.36)) - 1, round(-R * 0.18) - 1
-        if s.get('ring') and eye == 'open':
-            h.stamp(ex - 1, ey - 1, [".YY.", "Y..Y", "Y..Y", ".YY."])
-        if eye in ('open',):
+        # A clean ring round the eye keeps it readable on bars, masks and dark heads.
+        ring = s.get('ring')
+        if ring and not tuck:
+            oy = -1 if eye == 'up' else 0
+            h.stamp(ex - 1, ey - 1 + oy, [r.replace('R', ring) for r in (".RR.", "R..R", "R..R", ".RR.")])
+        if eye == 'open':
             h.stamp(ex, ey, ["1K", "KK"])
         elif eye == 'up':
             h.stamp(ex, ey - 1, ["1K", "KK"])
@@ -104,7 +107,7 @@ class Plumage:
         cols = self.cols
         if p == 's': return hexc('#C89A5A')
         if p == 'u': return hexc('#4A5AB0')
-        if p == 'Y': return mix(cols.get('H', cols['B']), (255, 255, 255), 0.55)
+        if p == 'Y': return cols.get('Y') or mix(cols.get('H', cols['B']), (255, 255, 255), 0.55)
         if p == 'V': return cols.get('W', cols['B'])
         if p == 'O': return cols.get('O', cols.get('G', cols['B']))
         base = cols.get(p) or {'A': cols.get('H'), 'G': cols.get('H'), 'M': cols.get('H'), 'R': cols.get('A', cols.get('H')),
@@ -136,7 +139,7 @@ BIRDS = [
      Plumage({'B': '#7a6a52', 'H': '#7a6a52', 'G': '#e8743a', 'C': '#ec7b3e', 'W': '#6c5c46', 'P': '#4a3f33',
               'T': '#5e5040', 'k': '#3a3230', 'L': '#8a6a5a'}, belly='#f1e6d6')),
     ('Blueberry', 'Tiny round tit with a blue cap and wings, white cheeks and a lemon breast',
-     dict(size=0.8, beak='short', wingbar=True, head=3.0, bodyw=4.8, bodyh=3.9, tail=4.0, legs=2.4,
+     dict(size=0.8, beak='short', wingbar=True, ring='G', head=3.0, bodyw=4.8, bodyh=3.9, tail=4.0, legs=2.4,
           pattern=dict(cap=-0.3, cheek=(0.15, 0.3, 0.55), mask=(-0.1, 0.14, -0.9))),
      Plumage({'B': '#8a9a5a', 'H': '#f4f4f0', 'A': '#3f7fd0', 'G': '#f6f6f2', 'M': '#26324a', 'C': '#f2d23e',
               'W': '#3f7fd0', 'P': '#2f5ea0', 'T': '#3a6ab0', 'k': '#2e2e36', 'L': '#6a7488'}, wingbar='#e8eef6')),
@@ -153,32 +156,32 @@ BIRDS = [
      Plumage({'B': '#8c8e96', 'H': '#8c8e96', 'G': '#f4d64a', 'O': '#f08a3a', 'A': '#f4d64a', 'R': '#f0cc3a', 'C': '#9a9ca4',
               'W': '#7c7e86', 'P': '#5c5e66', 'T': '#6a6c74', 'k': '#b8aaa0', 'L': '#a89a96'}, wingbar='#eeeeee')),
     ('Kiwi', 'Bright green budgie with a yellow barred head and a blue tail',
-     dict(size=0.86, beak='hook', head=2.8, bodyw=4.8, bodyh=3.5, tail=6.6, tailw=(2.2, 1.1), legs=2.4,
+     dict(size=0.86, beak='hook', head=2.8, bodyw=4.8, bodyh=3.5, tail=6.6, tailw=(2.2, 1.1), legs=2.4, ring='G',
           pattern=dict(face=(-0.1, -0.45))),
      Plumage({'B': '#5cc04a', 'H': '#f0e04a', 'G': '#f4e660', 'C': '#62c84e', 'W': '#e8d84a', 'P': '#2e3a2a',
               'T': '#3a6ad0', 'k': '#e0c070', 'L': '#8a90a8'}, bars='#3a3a2e')),
     ('Skye', 'Sky-blue budgie with a white barred head and a deep cobalt tail',
-     dict(size=0.86, beak='hook', head=2.8, bodyw=4.8, bodyh=3.5, tail=6.6, tailw=(2.2, 1.1), legs=2.4,
+     dict(size=0.86, beak='hook', head=2.8, bodyw=4.8, bodyh=3.5, tail=6.6, tailw=(2.2, 1.1), legs=2.4, ring='G',
           pattern=dict(face=(-0.1, -0.45), cheek=(0.3, 0.45, 0.22))),
      Plumage({'B': '#5aa8e6', 'H': '#f2f4f6', 'G': '#f6f8fa', 'O': '#3a4ab0', 'C': '#62b2ec', 'W': '#e8ecf0', 'P': '#2a2e3a',
               'T': '#2a4ab0', 'k': '#e8c890', 'L': '#8a90a8'}, bars='#3a3a44')),
     ('Inky', 'Glossy black crow with a blue-violet sheen and a stout beak',
-     dict(size=1.18, beak='crow', ring=True, head=2.8, bodyw=5.0, bodyh=3.5, tail=5.4, legs=3.0),
+     dict(size=1.18, beak='crow', ring='Y', head=2.8, bodyw=5.0, bodyh=3.5, tail=5.4, legs=3.0),
      Plumage({'B': '#2a2832', 'H': '#2e2c36', 'C': '#32303a', 'W': '#26242e', 'P': '#201e28',
-              'T': '#22202a', 'k': '#3a383e', 'L': '#3a383e'}, eye='#9a94a0', sheen='#3e4a7a')),
+              'T': '#22202a', 'k': '#3a383e', 'L': '#3a383e', 'Y': '#4a4856'}, eye='#2a2226', sheen='#3e4a7a')),
     ('Slate', 'Soft grey pigeon with a shimmering green neck and two dark wing bars',
-     dict(size=1.04, beak='dove', wingbar=True, head=2.5, bodyw=5.4, bodyh=3.8, tail=5.0, legs=2.4, pattern=dict(bib=(0.25, -0.9))),
+     dict(size=1.04, beak='dove', wingbar=True, head=2.5, bodyw=5.4, bodyh=3.8, tail=5.0, legs=2.4, ring='Y', pattern=dict(bib=(0.25, -0.9))),
      Plumage({'B': '#9aa0ae', 'H': '#7e8494', 'M': '#5a9a8a', 'C': '#8e8aa8', 'W': '#a8aebb', 'P': '#4e525e',
-              'T': '#5e6270', 'k': '#3a3436', 'L': '#d27a7a'}, eye='#d88a3a', wingbar='#4a4e5a')),
+              'T': '#5e6270', 'k': '#3a3436', 'L': '#d27a7a', 'Y': '#e0903a'}, eye='#2a2226', wingbar='#4a4e5a')),
     ('Nugget', 'Fluffy yellow chick with stubby wings and big feet',
      dict(size=0.72, beak='short', head=3.4, bodyw=4.6, bodyh=4.0, tail=1.6, tailw=(2.4, 2.0), legs=2.0, wing=0.6),
      Plumage({'B': '#f6d54a', 'H': '#f8dc56', 'C': '#fae27a', 'W': '#f0c63a', 'P': '#e8b830',
               'T': '#eec440', 'k': '#f0902e', 'L': '#f0902e'})),
     ('Rosehip', 'Crested red finch with a black mask and a thick coral beak',
-     dict(size=0.96, beak='cone', head=2.9, bodyw=5.0, bodyh=3.7, tail=5.6, legs=2.6,
+     dict(size=0.96, beak='cone', head=2.9, bodyw=5.0, bodyh=3.7, tail=5.6, legs=2.6, ring='Y',
           crest=[(0.0, -1), (-0.5, -2), (-1.0, -3), (-0.6, -1), (-1.2, -2)], pattern=dict(face=(0.3, -0.4))),
      Plumage({'B': '#c83a34', 'H': '#d8443a', 'A': '#d8443a', 'R': '#e04a3e', 'G': '#24202a', 'C': '#e0503e',
-              'W': '#a83030', 'P': '#7e2a2a', 'T': '#9a2e2e', 'k': '#f08a6a', 'L': '#9a7a78'})),
+              'W': '#a83030', 'P': '#7e2a2a', 'T': '#9a2e2e', 'k': '#f08a6a', 'L': '#9a7a78', 'Y': '#8a5050'})),
 ]
 
 AIRBORNE = birdkit.AIRBORNE
