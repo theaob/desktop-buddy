@@ -15,6 +15,10 @@ Slate, Nugget and Rosehip). The app shows them at 2x, 96x64.
   in the fur colour and pattern picked in Settings (`Recipe` in `CatPixels.cs` does the same steps as `hires.py`).
 - `extras.py`: the Christmas hat, sweat drop and snot bubble. `python3 extras.py <folder>` writes a sheet of every buddy
   wearing the hat.
+- `sprites.py` and `sprites/`: buddies made from generated images instead of drawn poses (the Shiba). Each
+  `sprites/<name>.json` holds the palette and every pose as 32 rows of 48 letters; `sprites.py` finds the head, skull top
+  and nose in each frame for the hat, sweat drop and bubble, and draws the bone on. `python3 sprites.py <folder>` writes a
+  pose sheet with the hat and bone on.
 - `export_cs.py`: writes the C# file, and works out where the hat, sweat drop and bubble go in each pose and where the tray
   icon is cut from. It stops if any pose is cut off at the frame edge or has no room for a drop or bubble.
 - `site_art.py`: renders the website's GIFs (`site/assets`) from the same drawings.

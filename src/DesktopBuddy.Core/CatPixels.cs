@@ -17,6 +17,7 @@ public enum CatBreed
     BeanRealistic, WispRealistic, PuffRealistic, PebbleRealistic, SproutRealistic,
     Mocha, Juniper, Domino, Pip, Toast, Clover, Waffles, Hazel, Peaches,
     Ember, Blueberry, Acorn, Sunny, Kiwi, Skye, Inky, Slate, Nugget, Rosehip,
+    Shiba,
 }
 
 /// <summary>What kind of animal a buddy is, which decides what it gets up to and what it says.</summary>
@@ -27,7 +28,7 @@ public static class Buddies
     private static readonly HashSet<CatBreed> Dogs = new()
     {
         CatBreed.Mocha, CatBreed.Juniper, CatBreed.Domino, CatBreed.Pip, CatBreed.Toast,
-        CatBreed.Clover, CatBreed.Waffles, CatBreed.Hazel, CatBreed.Peaches,
+        CatBreed.Clover, CatBreed.Waffles, CatBreed.Hazel, CatBreed.Peaches, CatBreed.Shiba,
     };
 
     private static readonly HashSet<CatBreed> Birds = new()
