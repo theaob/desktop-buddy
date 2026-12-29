@@ -3,6 +3,7 @@ using System.Windows;
 using System.Windows.Input;
 using System.Windows.Interop;
 using System.Windows.Media;
+using System.Windows.Media.Imaging;
 using System.Windows.Threading;
 using DesktopBuddy.Core;
 
@@ -73,7 +74,7 @@ public partial class MainWindow : Window
     {
         _settings = settings;
         InitializeComponent();
-        CatImage.Source = CatSprite.Frame(CatPose.Sit, settings.Look);
+        ShowFrame(CatSprite.Frame(CatPose.Sit, settings.Look));
         ShowName();
         SourceInitialized += OnSourceInitialized;
         _timer.Tick += OnTick;
@@ -187,7 +188,7 @@ public partial class MainWindow : Window
         bool running = _engine.State == BuddyState.Play || (_engine.State == BuddyState.Walk && sweaty);
         var pose = CatAnimation.PoseFor(_engine.State, _engine.TimeInState, _moving, _engine.Grip, running);
         int bubble = CatAnimation.SnotBubble(_engine.State, _engine.TimeInState);
-        CatImage.Source = CatSprite.Frame(pose, _settings.Look, sweaty, bubble);
+        ShowFrame(CatSprite.Frame(pose, _settings.Look, sweaty, bubble));
         Flip.ScaleX = _direction;
 
         if (Native.GetWindowRect(_hwnd, out me))
@@ -296,6 +297,14 @@ public partial class MainWindow : Window
     }
 
     /// <summary>Puts the buddy's name on its tooltip.</summary>
+    /// <summary>Shows a frame at two screen pixels per art pixel. Taller buddies get a taller window; it grows upwards, since
+    /// placement keeps the window's bottom edge where the feet go.</summary>
+    private void ShowFrame(BitmapSource frame)
+    {
+        CatImage.Source = frame;
+        CatImage.Height = frame.PixelHeight * 2;
+    }
+
     internal void ShowName() => CatImage.ToolTip = $"{_settings.DisplayName}: click to pet, drag to move";
 
     /// <summary>A happy hop and a hello when the user gives it a new name.</summary>

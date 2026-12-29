@@ -36,7 +36,7 @@ public class HatTests
             if (CatPixels.HatSpot(breed, pose) is not { } hat)
                 continue;
             Assert.InRange(hat.X, 0, CatPixels.Width - hat.Art[0].Length);
-            Assert.InRange(hat.Y, -1, CatPixels.Height - hat.Art.Count);   // only the top outline may be cut off
+            Assert.InRange(hat.Y, -1, CatPixels.HeightOf(breed) - hat.Art.Count);   // only the top outline may be cut off
         }
     }
 
