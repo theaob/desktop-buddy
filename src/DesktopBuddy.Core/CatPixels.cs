@@ -17,7 +17,7 @@ public enum CatBreed
     BeanRealistic, WispRealistic, PuffRealistic, PebbleRealistic, SproutRealistic,
     Mocha, Juniper, Domino, Pip, Toast, Clover, Waffles, Hazel, Peaches,
     Ember, Blueberry, Acorn, Sunny, Kiwi, Skye, Inky, Slate, Nugget, Rosehip,
-    Shiba, Poodle,
+    Shiba, Poodle, GreyTabby,
 }
 
 /// <summary>What kind of animal a buddy is, which decides what it gets up to and what it says.</summary>

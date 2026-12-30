@@ -276,6 +276,7 @@ internal sealed class SettingsWindow : Window
         [CatBreed.Rosehip] = "Rosehip, crested red finch (bird)",
         [CatBreed.Shiba] = "Shiba (dog)",
         [CatBreed.Poodle] = "Poodle (dog)",
+        [CatBreed.GreyTabby] = "Grey tabby (cat)",
     };
 
     private static readonly Dictionary<FurColor, string> FurNames = new()

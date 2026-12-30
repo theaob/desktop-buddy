@@ -12,7 +12,8 @@ W, H = hires.W, hires.H
 HERE = os.path.dirname(os.path.abspath(__file__))
 
 # (enum name, file in sprites/, is a dog, frame height)
-SPRITES = [('Shiba', 'shiba.json', True, H), ('Poodle', 'poodle.json', True, 40)]
+SPRITES = [('Shiba', 'shiba.json', True, H), ('Poodle', 'poodle.json', True, 40),
+           ('GreyTabby', 'greytabby.json', False, 40)]
 MAX_H = 40
 
 # Poses with the head upside down or out of sight: no hat
