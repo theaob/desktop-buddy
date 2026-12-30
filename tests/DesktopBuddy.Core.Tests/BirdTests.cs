@@ -10,6 +10,7 @@ public class BirdTests
     {
         CatBreed.Ember, CatBreed.Blueberry, CatBreed.Acorn, CatBreed.Sunny, CatBreed.Kiwi,
         CatBreed.Skye, CatBreed.Inky, CatBreed.Slate, CatBreed.Nugget, CatBreed.Rosehip,
+        CatBreed.Budgie,
     };
 
     private static readonly CatPose[] BirdPoses =
@@ -54,7 +55,11 @@ public class BirdTests
     {
         var look = new CatLook(default, default, bird);
         foreach (var pose in BirdPoses)
+        {
+            if (bird == CatBreed.Budgie && pose == CatPose.FlapB)
+                continue;  // the budgie's wings come down to where they sit
             Assert.NotEqual(CatPixels.Argb(CatPose.Sit, look), CatPixels.Argb(pose, look));
+        }
         Assert.NotEqual(CatPixels.Argb(CatPose.PeckA, look), CatPixels.Argb(CatPose.PeckB, look));
         Assert.NotEqual(CatPixels.Argb(CatPose.SingA, look), CatPixels.Argb(CatPose.SingB, look));
         Assert.NotEqual(CatPixels.Argb(CatPose.FlapA, look), CatPixels.Argb(CatPose.FlapB, look));

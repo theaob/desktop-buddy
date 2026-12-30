@@ -31,6 +31,7 @@ public enum BuddyState
     Flap,       // shakes out its wings, standing in place
     Squat,      // doing its business; leaves a little mess behind for you to clean up
     Cover,      // cats only: turns round and scrapes at the ground to cover the pile, not that it ever works
+    Ruffle,     // birds with the art for it: puffs up its feathers and gives them a shake
 }
 
 /// <summary>Where the user grabbed the cat, which decides how it hangs while carried.</summary>
@@ -67,6 +68,7 @@ public sealed class BehaviorEngine
     public const double PoopEveryMaxSeconds = 45 * 60;
     public const double SingSeconds = 4;
     public const double FlapSeconds = 1.2;
+    public const double RuffleSeconds = 1.3;
 
     // Every so often, while the user is around, the cat rolls over and asks for belly scratches.
     // Only time the user is at the PC counts toward the next ask.
@@ -136,6 +138,9 @@ public sealed class BehaviorEngine
     /// <summary>Bird things (pecking, singing, flapping): only birds do them.</summary>
     public bool BirdAllowed { get; set; }
 
+    /// <summary>Ruffling its feathers: birds that have the poses for it, as one of their bird things.</summary>
+    public bool RuffleAllowed { get; set; }
+
     /// <summary>Clicked awake, the cat jumps and grumbles; otherwise it just wakes up slowly.</summary>
     public bool GrumbleWhenWoken { get; set; } = true;
 
@@ -171,7 +176,7 @@ public sealed class BehaviorEngine
     /// <summary>States the cat picks for itself, which napping, hunting and pausing may interrupt.</summary>
     private bool IsIdleLife => State is BuddyState.Sit or BuddyState.Walk or BuddyState.Scratch
         or BuddyState.Look or BuddyState.Follow or BuddyState.Play or BuddyState.Doze
-        or BuddyState.Groom or BuddyState.Loaf || IsBonePlay || IsBirdLife;
+        or BuddyState.Groom or BuddyState.Loaf or BuddyState.Ruffle || IsBonePlay || IsBirdLife;
 
     private bool IsMoving => State is BuddyState.Walk or BuddyState.Follow or BuddyState.Play or BuddyState.Carry;
 
@@ -266,7 +271,8 @@ public sealed class BehaviorEngine
             || (State == BuddyState.Follow && (!MouseGamesAllowed || !CursorOnMonitor))
             || (State == BuddyState.Play && !PlayAllowed)
             || (IsBonePlay && !BoneAllowed)
-            || (IsBirdLife && !BirdAllowed))
+            || (IsBirdLife && !BirdAllowed)
+            || (State == BuddyState.Ruffle && !(BirdAllowed && RuffleAllowed)))
         {
             Enter(BuddyState.Sit);
             return;
@@ -303,6 +309,7 @@ public sealed class BehaviorEngine
             BuddyState.BoneToss => TimeInState >= BoneTossSeconds,
             BuddyState.Sing => TimeInState >= SingSeconds,
             BuddyState.Flap => TimeInState >= FlapSeconds,
+            BuddyState.Ruffle => TimeInState >= RuffleSeconds,
             _ => (_moodTimeLeft -= elapsedSeconds) <= 0,
         };
         if (done)
@@ -349,6 +356,8 @@ public sealed class BehaviorEngine
     private BuddyState PickBirdThing()
     {
         double r = _random.NextDouble();
+        if (RuffleAllowed && r >= 0.9)
+            return BuddyState.Ruffle;
         return r < 0.5 ? BuddyState.Peck : r < 0.8 ? BuddyState.Sing : BuddyState.Flap;
     }
 
