@@ -9,7 +9,7 @@ public class DogTests
     private static readonly CatBreed[] Dogs =
     {
         CatBreed.Mocha, CatBreed.Juniper, CatBreed.Domino, CatBreed.Pip, CatBreed.Toast,
-        CatBreed.Clover, CatBreed.Waffles, CatBreed.Hazel, CatBreed.Peaches,
+        CatBreed.Clover, CatBreed.Waffles, CatBreed.Hazel, CatBreed.Peaches, CatBreed.Shiba,
     };
 
     private static readonly CatPose[] BonePoses =

@@ -1,11 +1,11 @@
 """Writes src/DesktopBuddy.Core/CatBreedArt.cs: every pose of every buddy (the original cat, the ten designed cats,
-the nine dogs and the ten birds) as 48x32 pixel grids, with where the sweat drop, snot bubble and Christmas hat go
+the nine dogs, the ten birds and the sprite buddies in sprites/) as 48x32 pixel grids, with where the sweat drop, snot bubble and Christmas hat go
 in each, where the tray icon is cut from, and the hat, sweat drop and bubble art themselves.
 The original cat's colours are written as recipes (a coat role plus steps), so the app can colour it in any fur
 colour and pattern picked in Settings.
 Run from this folder: python3 export_cs.py"""
 import os
-import hires, cats, dogs, birds, extras
+import hires, cats, dogs, birds, extras, sprites
 from hires import Sym
 
 W, H = hires.W, hires.H
@@ -26,6 +26,7 @@ def buddies():
         yield name, dogs.POSE_NAMES, lambda p, a=(kind, head, tail, fluffy, coat): dogs.draw(p, *a), False
     for name, _, spec, coat in birds.BIRDS:
         yield name, birds.POSES, lambda p, s=spec, c=coat: birds.draw(p, s, c), True
+    yield from sprites.buddies()
 
 def clear(px, cells, margin=1):
     for x, y in cells:

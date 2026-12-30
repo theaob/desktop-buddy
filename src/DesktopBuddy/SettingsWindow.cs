@@ -270,6 +270,7 @@ internal sealed class SettingsWindow : Window
         [CatBreed.Slate] = "Slate, grey pigeon (bird)",
         [CatBreed.Nugget] = "Nugget, yellow chick (bird)",
         [CatBreed.Rosehip] = "Rosehip, crested red finch (bird)",
+        [CatBreed.Shiba] = "Shiba (dog)",
     };
 
     private static readonly Dictionary<FurColor, string> FurNames = new()
