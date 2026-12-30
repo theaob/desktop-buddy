@@ -17,7 +17,7 @@ public enum CatBreed
     BeanRealistic, WispRealistic, PuffRealistic, PebbleRealistic, SproutRealistic,
     Mocha, Juniper, Domino, Pip, Toast, Clover, Waffles, Hazel, Peaches,
     Ember, Blueberry, Acorn, Sunny, Kiwi, Skye, Inky, Slate, Nugget, Rosehip,
-    Shiba, Poodle,
+    Shiba, Poodle, GreyTabby,
 }
 
 /// <summary>What kind of animal a buddy is, which decides what it gets up to and what it says.</summary>
@@ -202,6 +202,9 @@ public static class CatPixels
         return RowsOf(art, Drawn(art.Frames, pose));
     }
 
+    /// <summary>True when the buddy has its own art for the pose, rather than a stand-in.</summary>
+    public static bool HasOwnArt(CatBreed breed, CatPose pose) => ArtFor(breed).Frames.ContainsKey(pose);
+
     private static BreedFrames ArtFor(CatBreed breed) => CatBreedArt.All.TryGetValue(breed, out var art) ? art : Original;
 
     /// <summary>
@@ -222,6 +225,8 @@ public static class CatPixels
             CatPose.SingA => CatPose.Yawn,
             CatPose.SingB => CatPose.LookUp,
             CatPose.FlapA => CatPose.Stretch,
+            CatPose.CoverA => CatPose.CrouchA,
+            CatPose.CoverB => CatPose.CrouchB,
             _ => CatPose.Sit,
         };
 

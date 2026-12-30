@@ -12,14 +12,15 @@ W, H = hires.W, hires.H
 HERE = os.path.dirname(os.path.abspath(__file__))
 
 # (enum name, file in sprites/, is a dog, frame height)
-SPRITES = [('Shiba', 'shiba.json', True, H), ('Poodle', 'poodle.json', True, 40)]
+SPRITES = [('Shiba', 'shiba.json', True, H), ('Poodle', 'poodle.json', True, 40),
+           ('GreyTabby', 'greytabby.json', False, 40)]
 MAX_H = 40
 
 # Poses with the head upside down or out of sight: no hat
 NO_HAT = {'BellyA', 'BellyB', 'HeldBelly'}
 # More poses without the hat for one buddy: the poodle's head touches the top of its frame when held by the scruff,
-# so the hat would have nowhere to go
-NO_HAT_ALSO = {'Poodle': {'Dangle'}}
+# so the hat would have nowhere to go; the grey tabby's scruff sticks up above its head there, so the hat would land on it
+NO_HAT_ALSO = {'Poodle': {'Dangle'}, 'GreyTabby': {'Dangle'}}
 
 # The bone, as the drawn dogs have it: across the mouth, upright when tossed, and tilted between the paws when chewed.
 BONE = [".ww.....ww.", "wwwwwwwwwww", "wwwwwwwwwww", ".ww.....ww."]
