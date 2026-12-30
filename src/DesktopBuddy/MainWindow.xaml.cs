@@ -163,6 +163,7 @@ public partial class MainWindow : Window
         _engine.PlayAllowed = _settings.PlayWithYarn && !_focus.IsRunning;
         _engine.BoneAllowed = _settings.PlayWithBone && Species == Species.Dog && !_focus.IsRunning;
         _engine.BirdAllowed = Species == Species.Bird;
+        _engine.RuffleAllowed = Species == Species.Bird && CatPixels.HasOwnArt(_settings.Breed, CatPose.RuffleA);
         _engine.CoverAllowed = Species == Species.Cat && CatPixels.HasOwnArt(_settings.Breed, CatPose.CoverA);
         _engine.GrumbleWhenWoken = _settings.GrumbleWhenWoken;
         // Asks only when it won't talk over a reminder or another bubble.
@@ -187,7 +188,7 @@ public partial class MainWindow : Window
         bool sweaty = _settings.ReactToCpu && _cpu.Busy;
         // Gallops after the yarn, and when a busy PC has it hurrying along.
         bool running = _engine.State == BuddyState.Play || (_engine.State == BuddyState.Walk && sweaty);
-        var pose = CatAnimation.PoseFor(_engine.State, _engine.TimeInState, _moving, _engine.Grip, running);
+        var pose = CatAnimation.PoseFor(_engine.State, _engine.TimeInState, _moving, _engine.Grip, running, _settings.Breed);
         int bubble = CatAnimation.SnotBubble(_engine.State, _engine.TimeInState);
         ShowFrame(CatSprite.Frame(pose, _settings.Look, sweaty, bubble));
         Flip.ScaleX = _direction;

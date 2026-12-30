@@ -13,14 +13,25 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 
 # (enum name, file in sprites/, is a dog, frame height)
 SPRITES = [('Shiba', 'shiba.json', True, H), ('Poodle', 'poodle.json', True, 40),
-           ('GreyTabby', 'greytabby.json', False, 40)]
+           ('GreyTabby', 'greytabby.json', False, 40), ('Budgie', 'budgie.json', False, H)]
+# Sprite buddies that are birds (the small hat, bird things); and the letters of a buddy's nose when it isn't 'n'
+# (a bird's beak), which the head box, hat and snot bubble are found from
+SPRITE_BIRDS = {'Budgie'}
+NOSE_LETTERS = {'Budgie': 'yo'}
+# How many columns behind the nose make up the head, when it isn't 16: the budgie's head is small, and its raised wings
+# stand just behind it
+HEAD_COLS = {'Budgie': 9}
+# The colour of the top of the head, when the hat has to look for it: columns whose topmost colour isn't it (the budgie's
+# raised wing just behind its head) don't count as skull
+SKULL_LETTERS = {'Budgie': 'w'}
 MAX_H = 40
 
 # Poses with the head upside down or out of sight: no hat
 NO_HAT = {'BellyA', 'BellyB', 'HeldBelly'}
 # More poses without the hat for one buddy: the poodle's head touches the top of its frame when held by the scruff,
 # so the hat would have nowhere to go; the grey tabby's scruff sticks up above its head there, so the hat would land on it
-NO_HAT_ALSO = {'Poodle': {'Dangle'}, 'GreyTabby': {'Dangle'}}
+# the budgie's head is down by its feet when it pecks, or turned round into its back when it grooms or sleeps curled
+NO_HAT_ALSO = {'Poodle': {'Dangle'}, 'GreyTabby': {'Dangle'}, 'Budgie': {'PeckB', 'Bat', 'GroomA', 'GroomB', 'Curl'}}
 
 # The bone, as the drawn dogs have it: across the mouth, upright when tossed, and tilted between the paws when chewed.
 BONE = [".ww.....ww.", "wwwwwwwwwww", "wwwwwwwwwww", ".ww.....ww."]
@@ -63,18 +74,23 @@ def stamp_bone(px, art, x0, y0):
     for x, y in fill:
         px[(x, y)] = hires.hexc(BONE_SHADE if (x, y + 1) not in fill else BONE_FILL)
 
-def canvas(rows, pose, no_hat=NO_HAT):
+def canvas(rows, pose, no_hat=NO_HAT, nose_letters='n', head_cols=16, skull=None):
     """Head box, skull top and nose tip of one frame. The nose is the rightmost nose-coloured pixel ('n'), and the head
-    is the 16 columns behind it."""
+    is the 16 columns behind it. A bird's nose is its beak (NOSE_LETTERS)."""
     cv = SpriteCanvas()
-    nose = max(((x, y) for y, r in enumerate(rows) for x, ch in enumerate(r) if ch == 'n'), default=None)
+    nose = max(((x, y) for y, r in enumerate(rows) for x, ch in enumerate(r) if ch in nose_letters), default=None)
     if nose is None:
         return cv
     nx, ny = nose
-    cols = range(max(0, nx - 15), nx + 1)
+    cols = range(max(0, nx - head_cols + 1), nx + 1)
     h = len(rows)
     top = min(y for y in range(h) for x in cols if rows[y][x] != '.')
-    cv.headbox = (top, cols[0], ny + 4 - top, len(cols))
+    if skull:
+        first = lambda x: next((rows[y][x] for y in range(h) if rows[y][x] not in '.k'), '.')
+        cols = [x for x in cols if first(x) in skull] or cols
+        # the outline just above the highest bit of skull, so a wing outline above the head doesn't count
+        top = max(0, min(y for y in range(h) for x in cols if rows[y][x] in skull) - 1)
+    cv.headbox = (top, cols[0], ny + 4 - top, cols[-1] - cols[0] + 1)
     cv.nose = (ny, nx + 1)
     if pose not in no_hat:
         tips = [x for x in cols if rows[top][x] != '.']
@@ -98,13 +114,13 @@ def buddies():
         def draw(pose, frames=frames, colors=colors, name=name, dog=dog, h=h, no_hat=no_hat):
             rows = frames[pose]
             px = {(x, y): colors[ch] for y, r in enumerate(rows) for x, ch in enumerate(r) if ch != '.'}
-            cv = canvas(rows, pose, no_hat)
+            cv = canvas(rows, pose, no_hat, NOSE_LETTERS.get(name, 'n'), HEAD_COLS.get(name, 16), SKULL_LETTERS.get(name))
             if dog and pose in BONES.get(name, {}):
                 stamp_bone(px, *BONES[name][pose])
             assert all(0 <= x < W and 0 <= y < h for x, y in px), f'{name} {pose}: bone out of frame'
             return cv, px
         draw.height = h
-        yield name, list(frames), draw, False
+        yield name, list(frames), draw, name in SPRITE_BIRDS
 
 if __name__ == '__main__':
     from PIL import Image

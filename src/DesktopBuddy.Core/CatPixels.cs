@@ -17,7 +17,7 @@ public enum CatBreed
     BeanRealistic, WispRealistic, PuffRealistic, PebbleRealistic, SproutRealistic,
     Mocha, Juniper, Domino, Pip, Toast, Clover, Waffles, Hazel, Peaches,
     Ember, Blueberry, Acorn, Sunny, Kiwi, Skye, Inky, Slate, Nugget, Rosehip,
-    Shiba, Poodle, GreyTabby,
+    Shiba, Poodle, GreyTabby, Budgie,
 }
 
 /// <summary>What kind of animal a buddy is, which decides what it gets up to and what it says.</summary>
@@ -36,6 +36,7 @@ public static class Buddies
     {
         CatBreed.Ember, CatBreed.Blueberry, CatBreed.Acorn, CatBreed.Sunny, CatBreed.Kiwi,
         CatBreed.Skye, CatBreed.Inky, CatBreed.Slate, CatBreed.Nugget, CatBreed.Rosehip,
+        CatBreed.Budgie,
     };
 
     public static Species SpeciesOf(CatBreed breed) =>
@@ -227,6 +228,7 @@ public static class CatPixels
             CatPose.FlapA => CatPose.Stretch,
             CatPose.CoverA => CatPose.CrouchA,
             CatPose.CoverB => CatPose.CrouchB,
+            CatPose.RuffleA or CatPose.RuffleB or CatPose.RuffleC => CatPose.Sit,
             _ => CatPose.Sit,
         };
 

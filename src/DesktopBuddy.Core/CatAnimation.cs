@@ -13,6 +13,7 @@ public enum CatPose
     PeckA, PeckB, SingA, SingB, FlapA, FlapB,
     SquatA, SquatB,  // doing its business: rump low, tail up; eyes shut tight on the second frame
     CoverA, CoverB,  // cats only, after a squat: a front paw scrapes forward along the ground, then pulls back
+    RuffleA, RuffleB, RuffleC,  // birds with the art for it: puffed up, then shaking the body a pixel to one side and the other
 }
 
 public static class CatAnimation
@@ -59,6 +60,23 @@ public static class CatAnimation
     // Squatting: looks around until this mark, then shuts its eyes tight and gets on with it.
     private const double SquatLookSeconds = 1.2;
 
+    // Ruffling: puffs up, shakes from side to side quickly, then settles.
+    private const double RuffleShakeFrom = 0.25;
+    private const double RuffleShakeUntil = 1.05;
+    private const double RuffleShakesPerSecond = 10;
+
+    // Plucking (the budgie's groom): quick nibbles, a short pause with the beak in the wing, then a tug, over and over.
+    private const double PluckEverySeconds = 1.4;
+    private const double NibbleUntil = 0.5;
+    private const double NibblesPerSecond = 8;
+    private const double TugFrom = 0.9;
+
+    // A bird lifting its wing for a belly rub goes slowly, so it doesn't look like flapping.
+    private const double CalmRollsPerSecond = 0.8;
+
+    // Buddies whose groom is plucking at a feather and whose belly rub is a slow wing lift, rather than the cat's.
+    private static readonly HashSet<CatBreed> Pluckers = new() { CatBreed.Budgie };
+
     // Covering the pile: paw forward, paw back, a few strokes a second.
     private const double ScrapesPerSecond = 5;
 
@@ -83,9 +101,13 @@ public static class CatAnimation
     /// <param name="moving">For following and playing: false while the cat stands still (under the mouse, or batting the ball).</param>
     /// <param name="grip">How a carried cat hangs.</param>
     /// <param name="running">The cat is in a hurry (a busy PC, or chasing the yarn), so it gallops instead of walking.</param>
+    /// <param name="breed">Which buddy it is: the budgie plucks when it grooms and lifts its wing slowly for a belly rub.</param>
     public static CatPose PoseFor(BuddyState state, double secondsInState, bool moving = true, DragGrip grip = DragGrip.Scruff,
-        bool running = false) => state switch
+        bool running = false, CatBreed breed = CatBreed.Original) => state switch
     {
+        BuddyState.Groom when Pluckers.Contains(breed) => Pluck(secondsInState),
+        BuddyState.BellyUp or BuddyState.AskBelly when Pluckers.Contains(breed)
+            => Alternate(secondsInState * CalmRollsPerSecond, CatPose.BellyA, CatPose.BellyB),
         BuddyState.Walk => running ? Gallop(secondsInState) : Steps(secondsInState),
         BuddyState.Sit => Sitting(secondsInState),
         BuddyState.Nap when secondsInState >= CurlAfterSeconds => CatPose.Curl,
@@ -104,6 +126,8 @@ public static class CatAnimation
         BuddyState.Sulk => CatPose.Loaf,
         BuddyState.Squat => secondsInState < SquatLookSeconds ? CatPose.SquatA : CatPose.SquatB,
         BuddyState.Cover => Alternate(secondsInState * ScrapesPerSecond, CatPose.CoverA, CatPose.CoverB),
+        BuddyState.Ruffle => secondsInState < RuffleShakeFrom || secondsInState >= RuffleShakeUntil ? CatPose.RuffleA
+            : Alternate(secondsInState * RuffleShakesPerSecond, CatPose.RuffleC, CatPose.RuffleB),
         BuddyState.Stalk => Alternate(secondsInState * WigglesPerSecond, CatPose.CrouchA, CatPose.CrouchB),
         BuddyState.Pounce => CatPose.Leap,
         BuddyState.Falling => Alternate(secondsInState * FlailsPerSecond, CatPose.FallA, CatPose.FallB),
@@ -137,6 +161,13 @@ public static class CatAnimation
             return CatPose.SitBlink;
         double swish = t % SwishEverySeconds;
         return swish >= SwishFrom && swish < SwishUntil ? Alternate(t * SwishesPerSecond, CatPose.SitTail, CatPose.Sit) : CatPose.Sit;
+    }
+
+    private static CatPose Pluck(double t)
+    {
+        double p = t % PluckEverySeconds;
+        return p < NibbleUntil ? Alternate(p * NibblesPerSecond, CatPose.GroomA, CatPose.GroomB)
+            : p < TugFrom ? CatPose.GroomA : CatPose.GroomB;
     }
 
     private static CatPose Alternate(double phase, CatPose even, CatPose odd) => (long)phase % 2 == 0 ? even : odd;
