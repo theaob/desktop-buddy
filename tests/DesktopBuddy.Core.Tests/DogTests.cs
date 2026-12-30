@@ -156,10 +156,10 @@ public class DogTests
     }
 
     [Fact]
-    public void Only_the_poodle_and_the_grey_tabby_have_a_taller_frame()
+    public void Only_the_poodle_and_the_tabbies_have_a_taller_frame()
     {
         foreach (var breed in Enum.GetValues<CatBreed>())
-            Assert.Equal(breed is CatBreed.Poodle or CatBreed.GreyTabby ? CatPixels.MaxHeight : CatPixels.Height, CatPixels.HeightOf(breed));
+            Assert.Equal(breed is CatBreed.Poodle or CatBreed.GreyTabby or CatBreed.OrangeTabby ? CatPixels.MaxHeight : CatPixels.Height, CatPixels.HeightOf(breed));
         // Its feet are on the bottom row of the taller frame, so it stands on the taskbar like the others.
         foreach (var pose in new[] { CatPose.Sit, CatPose.WalkA, CatPose.WalkB })
             Assert.Contains(CatPixels.Rows(CatBreed.Poodle, pose)[CatPixels.MaxHeight - 1], c => c != '.');
