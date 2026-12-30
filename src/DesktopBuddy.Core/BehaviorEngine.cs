@@ -30,6 +30,7 @@ public enum BuddyState
     Sing,       // throws its head back and sings, notes floating up
     Flap,       // shakes out its wings, standing in place
     Squat,      // doing its business; leaves a little mess behind for you to clean up
+    Cover,      // cats only: turns round and scrapes at the ground to cover the pile, not that it ever works
 }
 
 /// <summary>Where the user grabbed the cat, which decides how it hangs while carried.</summary>
@@ -58,6 +59,7 @@ public sealed class BehaviorEngine
     public const double PlayBowSeconds = 1.4;
     public const double BoneTossSeconds = 3.6;
     public const double SquatSeconds = 3.2;
+    public const double CoverSeconds = 2.4;
 
     // Every so often, while the user is around, the buddy squats and leaves a little pile on the taskbar.
     // Like the belly asks, only time the user is at the PC counts.
@@ -127,6 +129,9 @@ public sealed class BehaviorEngine
 
     /// <summary>Playing with a bone: only dogs have one, and only while bone play is on.</summary>
     public bool BoneAllowed { get; set; }
+
+    /// <summary>Scraping to cover the pile after a squat: cats that have the poses for it.</summary>
+    public bool CoverAllowed { get; set; }
 
     /// <summary>Bird things (pecking, singing, flapping): only birds do them.</summary>
     public bool BirdAllowed { get; set; }
@@ -229,8 +234,15 @@ public sealed class BehaviorEngine
                 if (TimeInState >= SquatSeconds)
                 {
                     Pooped?.Invoke();
-                    Enter(WalkingAllowed ? BuddyState.Walk : BuddyState.Sit);  // and off it goes, as if nothing happened
+                    if (CoverAllowed)
+                        Enter(BuddyState.Cover);
+                    else
+                        Enter(WalkingAllowed ? BuddyState.Walk : BuddyState.Sit);  // and off it goes, as if nothing happened
                 }
+                return;
+            case BuddyState.Cover:
+                if (TimeInState >= CoverSeconds)
+                    Enter(WalkingAllowed ? BuddyState.Walk : BuddyState.Sit);  // the pile stays where it is: it only tried
                 return;
             case BuddyState.Stalk:
                 if (!MouseGamesAllowed || !WalkingAllowed)
@@ -359,7 +371,7 @@ public sealed class BehaviorEngine
             Enter(GrumbleWhenWoken ? BuddyState.Woken : BuddyState.WakeUp);
             return;
         }
-        if (State is BuddyState.Woken or BuddyState.Squat)
+        if (State is BuddyState.Woken or BuddyState.Squat or BuddyState.Cover)
             return;  // still grumbling, or busy; no hearts now
         _petTimes.Enqueue(_clock);
         while (_petTimes.Count > 0 && _clock - _petTimes.Peek() > BellyUpWithinSeconds)

@@ -163,6 +163,7 @@ public partial class MainWindow : Window
         _engine.PlayAllowed = _settings.PlayWithYarn && !_focus.IsRunning;
         _engine.BoneAllowed = _settings.PlayWithBone && Species == Species.Dog && !_focus.IsRunning;
         _engine.BirdAllowed = Species == Species.Bird;
+        _engine.CoverAllowed = Species == Species.Cat && CatPixels.HasOwnArt(_settings.Breed, CatPose.CoverA);
         _engine.GrumbleWhenWoken = _settings.GrumbleWhenWoken;
         // Asks only when it won't talk over a reminder or another bubble.
         _engine.AskForScratchesAllowed = _settings.AskForScratches && !_focus.IsRunning
@@ -366,8 +367,21 @@ public partial class MainWindow : Window
         if (_settings.GrumbleWhenWoken && from is BuddyState.Nap or BuddyState.Doze && to is BuddyState.Woken or BuddyState.Dragged)
             Grumble(to == BuddyState.Dragged ? Lines.GrabbedAwake : Lines.Woken);
 
+        if (from == BuddyState.Cover && to == BuddyState.Walk)
+            _direction = -_direction;  // turns its back on the pile again and strolls off
+
         switch (to)
         {
+            case BuddyState.Cover:
+            {
+                // Turn round to face the pile and step back, so the scraping paw lands just short of it.
+                double px = me.Width / (double)CatPixels.Width;
+                _direction = -_direction;
+                if (!double.IsNaN(_walkOffset))
+                    _walkOffset -= _direction * CoverStepBack * px;
+                break;
+            }
+
             case BuddyState.Woken:
                 _direction = _cursor.X >= catCenter ? 1 : -1;  // glares at whoever woke it
                 break;
@@ -474,6 +488,9 @@ public partial class MainWindow : Window
     // Sprite column just under the raised tail in the squat poses, counted from the buddy's back end.
     // A bird's body is shorter and sits further forward in the frame.
     private int TailColumn => Species == Species.Bird ? 17 : 12;
+
+    // How many sprite columns a cat steps back after turning round to cover its pile.
+    private const int CoverStepBack = 12;
 
     /// <summary>The squat is done: leave a pile just behind the cat.</summary>
     private void OnPooped()

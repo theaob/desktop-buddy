@@ -12,6 +12,7 @@ public enum CatPose
     // Birds only: pecking at seeds, singing, flapping in place.
     PeckA, PeckB, SingA, SingB, FlapA, FlapB,
     SquatA, SquatB,  // doing its business: rump low, tail up; eyes shut tight on the second frame
+    CoverA, CoverB,  // cats only, after a squat: a front paw scrapes forward along the ground, then pulls back
 }
 
 public static class CatAnimation
@@ -58,6 +59,9 @@ public static class CatAnimation
     // Squatting: looks around until this mark, then shuts its eyes tight and gets on with it.
     private const double SquatLookSeconds = 1.2;
 
+    // Covering the pile: paw forward, paw back, a few strokes a second.
+    private const double ScrapesPerSecond = 5;
+
     // Clicked awake: fur on end until the first mark, a glare until the second, then a yawn.
     private const double WokenStartleUntil = 0.8;
     private const double WokenGlareUntil = 2.2;
@@ -99,6 +103,7 @@ public static class CatAnimation
         BuddyState.AskBelly => Alternate(secondsInState * BegWigglesPerSecond, CatPose.BellyA, CatPose.BellyB),
         BuddyState.Sulk => CatPose.Loaf,
         BuddyState.Squat => secondsInState < SquatLookSeconds ? CatPose.SquatA : CatPose.SquatB,
+        BuddyState.Cover => Alternate(secondsInState * ScrapesPerSecond, CatPose.CoverA, CatPose.CoverB),
         BuddyState.Stalk => Alternate(secondsInState * WigglesPerSecond, CatPose.CrouchA, CatPose.CrouchB),
         BuddyState.Pounce => CatPose.Leap,
         BuddyState.Falling => Alternate(secondsInState * FlailsPerSecond, CatPose.FallA, CatPose.FallB),
