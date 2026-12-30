@@ -16,8 +16,8 @@ Slate, Nugget and Rosehip). The app shows them at 2x, 96x64.
 - `extras.py`: the Christmas hat, sweat drop and snot bubble. `python3 extras.py <folder>` writes a sheet of every buddy
   wearing the hat.
 - `sprites.py` and `sprites/`: buddies made from generated images instead of drawn poses (the Shiba, the
-  Poodle, the grey tabby cat and the budgie). Each `sprites/<name>.json` holds the palette and every pose as rows of 48 letters, 32 rows tall unless
-  `SPRITES` gives the buddy its own height (the Poodle and the grey tabby are 40, the most the app allows); `sprites.py` finds the head, skull top
+  Poodle, the grey and orange tabby cats and the budgie). Each `sprites/<name>.json` holds the palette and every pose as rows of 48 letters, 32 rows tall unless
+  `SPRITES` gives the buddy its own height (the Poodle and the tabbies are 40, the most the app allows); `sprites.py` finds the head, skull top
   and nose in each frame for the hat, sweat drop and bubble (a bird's beak stands in for the nose), and draws the bone on.
   The budgie's seeds are part of its PeckA and PeckB frames (palette letter `s`). `python3 sprites.py <folder>` writes a
   pose sheet with the hat and bone on.

@@ -13,7 +13,8 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 
 # (enum name, file in sprites/, is a dog, frame height)
 SPRITES = [('Shiba', 'shiba.json', True, H), ('Poodle', 'poodle.json', True, 40),
-           ('GreyTabby', 'greytabby.json', False, 40), ('Budgie', 'budgie.json', False, H)]
+           ('GreyTabby', 'greytabby.json', False, 40), ('Budgie', 'budgie.json', False, H),
+           ('OrangeTabby', 'orangetabby.json', False, 40)]
 # Sprite buddies that are birds (the small hat, bird things); and the letters of a buddy's nose when it isn't 'n'
 # (a bird's beak), which the head box, hat and snot bubble are found from
 SPRITE_BIRDS = {'Budgie'}
@@ -31,7 +32,7 @@ NO_HAT = {'BellyA', 'BellyB', 'HeldBelly'}
 # More poses without the hat for one buddy: the poodle's head touches the top of its frame when held by the scruff,
 # so the hat would have nowhere to go; the grey tabby's scruff sticks up above its head there, so the hat would land on it
 # the budgie's head is down by its feet when it pecks, or turned round into its back when it grooms or sleeps curled
-NO_HAT_ALSO = {'Poodle': {'Dangle'}, 'GreyTabby': {'Dangle'}, 'Budgie': {'PeckB', 'Bat', 'GroomA', 'GroomB', 'Curl'}}
+NO_HAT_ALSO = {'Poodle': {'Dangle'}, 'GreyTabby': {'Dangle'}, 'OrangeTabby': {'Dangle'}, 'Budgie': {'PeckB', 'Bat', 'GroomA', 'GroomB', 'Curl'}}
 
 # The bone, as the drawn dogs have it: across the mouth, upright when tossed, and tilted between the paws when chewed.
 BONE = [".ww.....ww.", "wwwwwwwwwww", "wwwwwwwwwww", ".ww.....ww."]

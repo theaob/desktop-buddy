@@ -48,10 +48,10 @@ public class CoverTests
     }
 
     [Fact]
-    public void Only_the_grey_tabby_has_its_own_covering_poses()
+    public void Only_the_tabbies_have_their_own_covering_poses()
     {
         foreach (var breed in Enum.GetValues<CatBreed>())
-            Assert.Equal(breed == CatBreed.GreyTabby, CatPixels.HasOwnArt(breed, CatPose.CoverA) && CatPixels.HasOwnArt(breed, CatPose.CoverB));
+            Assert.Equal(breed is CatBreed.GreyTabby or CatBreed.OrangeTabby, CatPixels.HasOwnArt(breed, CatPose.CoverA) && CatPixels.HasOwnArt(breed, CatPose.CoverB));
         // The rest show a crouch instead, should they ever be asked for it.
         Assert.Equal(CatPixels.Rows(CatBreed.Original, CatPose.CrouchA), CatPixels.Rows(CatBreed.Original, CatPose.CoverA));
     }
