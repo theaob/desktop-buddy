@@ -22,7 +22,7 @@ public class BreedTests
         foreach (var pose in Enum.GetValues<CatPose>())
         {
             var rows = CatPixels.Rows(breed, pose);
-            Assert.Equal(CatPixels.Height, rows.Count);
+            Assert.Equal(CatPixels.HeightOf(breed), rows.Count);
             Assert.All(rows, row =>
             {
                 Assert.Equal(CatPixels.Width, row.Length);
@@ -39,7 +39,7 @@ public class BreedTests
         var look = new CatLook(default, default, breed);
         foreach (var pose in Enum.GetValues<CatPose>())
             foreach (var bubble in new[] { 0, 1, 2, 3, CatPixels.BubblePop })
-                Assert.Equal(CatPixels.Width * CatPixels.Height, CatPixels.Argb(pose, look, sweaty: true, bubble).Length);
+                Assert.Equal(CatPixels.Width * CatPixels.HeightOf(breed), CatPixels.Argb(pose, look, sweaty: true, bubble).Length);
     }
 
     [Theory]

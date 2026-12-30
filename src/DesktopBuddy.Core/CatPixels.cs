@@ -17,7 +17,7 @@ public enum CatBreed
     BeanRealistic, WispRealistic, PuffRealistic, PebbleRealistic, SproutRealistic,
     Mocha, Juniper, Domino, Pip, Toast, Clover, Waffles, Hazel, Peaches,
     Ember, Blueberry, Acorn, Sunny, Kiwi, Skye, Inky, Slate, Nugget, Rosehip,
-    Shiba,
+    Shiba, Poodle,
 }
 
 /// <summary>What kind of animal a buddy is, which decides what it gets up to and what it says.</summary>
@@ -29,6 +29,7 @@ public static class Buddies
     {
         CatBreed.Mocha, CatBreed.Juniper, CatBreed.Domino, CatBreed.Pip, CatBreed.Toast,
         CatBreed.Clover, CatBreed.Waffles, CatBreed.Hazel, CatBreed.Peaches, CatBreed.Shiba,
+        CatBreed.Poodle,
     };
 
     private static readonly HashSet<CatBreed> Birds = new()
@@ -86,8 +87,8 @@ internal sealed class Recipe
 }
 
 /// <summary>
-/// A buddy's art: its colours, a 48x32 grid for every pose (one string, row after row), where a sweat drop fits beside the
-/// head, where a snot bubble hangs off the nose, where the Christmas hat's top-left corner goes (poses with the head upside
+/// A buddy's art: its colours, a grid 48 wide and <see cref="FrameHeight"/> tall for every pose (one string, row after
+/// row), where a sweat drop fits beside the head, where a snot bubble hangs off the nose, where the Christmas hat's top-left corner goes (poses with the head upside
 /// down have none), and where the tray icon is cut from the sitting frame. The original cat's colours are recipes instead,
 /// worked out for its fur colour and pattern.
 /// </summary>
@@ -99,10 +100,12 @@ internal sealed record BreedFrames(
     Dictionary<CatPose, (int X, int Y)> Hat,
     int IconLeft,
     int IconTop,
-    Dictionary<char, Recipe>? Recipes = null);
+    Dictionary<char, Recipe>? Recipes = null,
+    int FrameHeight = CatPixels.Height);
 
 /// <summary>
-/// The buddies' pixel art, facing right, as 48x32 character grids drawn by the scripts in tools/art
+/// The buddies' pixel art, facing right, as character grids 48 wide and 32 tall (a few taller buddies are up to
+/// <see cref="MaxHeight"/> tall, see <see cref="HeightOf"/>) drawn by the scripts in tools/art
 /// (<see cref="CatBreedArt"/>). The original cat is a round-faced cat with a cream chest, green eyes and a red collar
 /// with a gold bell; its coat takes the fur colour and pattern picked in Settings.
 /// The sweat drop, snot bubble and Christmas hat are drawn on top here.
@@ -110,7 +113,15 @@ internal sealed record BreedFrames(
 public static class CatPixels
 {
     public const int Width = 48;
+
+    /// <summary>The usual frame height. Taller buddies have their own; see <see cref="HeightOf"/>.</summary>
     public const int Height = 32;
+
+    /// <summary>The tallest frame any buddy has.</summary>
+    public const int MaxHeight = 40;
+
+    /// <summary>How many rows tall a buddy's frames are. Its feet are on the bottom row, whatever the height.</summary>
+    public static int HeightOf(CatBreed breed) => ArtFor(breed).FrameHeight;
 
     /// <summary>The tray icon is the buddy's head, cut from the sitting frame.</summary>
     public const int IconSize = 24;
@@ -175,7 +186,7 @@ public static class CatPixels
             if (!rows.TryGetValue(pose, out var grid))
             {
                 var all = art.Frames[pose];
-                rows[pose] = grid = Enumerable.Range(0, Height).Select(y => all.Substring(y * Width, Width)).ToArray();
+                rows[pose] = grid = Enumerable.Range(0, art.FrameHeight).Select(y => all.Substring(y * Width, Width)).ToArray();
             }
             return grid;
         }
@@ -231,18 +242,18 @@ public static class CatPixels
             : null;
     }
 
-    private static void Stamp(uint[] pixels, IReadOnlyList<string> art, IReadOnlyDictionary<char, uint> colors, int left, int top, bool upwards = false)
+    private static void Stamp(uint[] pixels, int height, IReadOnlyList<string> art, IReadOnlyDictionary<char, uint> colors, int left, int top, bool upwards = false)
     {
         for (int y = 0; y < art.Count; y++)
             for (int x = 0; x < art[y].Length; x++)
             {
                 int px = left + x, py = upwards ? top - y : top + y;
-                if (px is >= 0 and < Width && py is >= 0 and < Height && colors.TryGetValue(art[y][x], out var c))
+                if (px is >= 0 and < Width && py >= 0 && py < height && colors.TryGetValue(art[y][x], out var c))
                     pixels[py * Width + px] = c;
             }
     }
 
-    /// <summary>The frame as ARGB pixels, row by row.</summary>
+    /// <summary>The frame as ARGB pixels, row by row: <see cref="Width"/> wide and <see cref="HeightOf"/> the buddy tall.</summary>
     /// <param name="bubble">Snot bubble size from <see cref="CatAnimation.SnotBubble"/>; ignored on poses with open eyes.</param>
     public static uint[] Argb(CatPose pose, CatLook look = default, bool sweaty = false, int bubble = 0)
     {
@@ -250,16 +261,17 @@ public static class CatPixels
         var colors = look.Breed == CatBreed.Original || !CatBreedArt.All.ContainsKey(look.Breed) ? ColorsFor(look) : art.Colors;
         pose = Drawn(art.Frames, pose);
         var rows = RowsOf(art, pose);
-        var pixels = new uint[Width * Height];
-        for (int y = 0; y < Height; y++)
+        int height = art.FrameHeight;
+        var pixels = new uint[Width * height];
+        for (int y = 0; y < height; y++)
             for (int x = 0; x < Width; x++)
                 pixels[y * Width + x] = colors.TryGetValue(rows[y][x], out var c) ? c : 0u;
         if (sweaty && art.Sweat.TryGetValue(pose, out var drop))
-            Stamp(pixels, CatBreedArt.SweatDrop, CatBreedArt.SweatColors, drop.X, drop.Y);
+            Stamp(pixels, height, CatBreedArt.SweatDrop, CatBreedArt.SweatColors, drop.X, drop.Y);
         if (art.Nose.TryGetValue(pose, out var nose) && CatBreedArt.Bubbles.TryGetValue(bubble, out var shape))
-            Stamp(pixels, shape, CatBreedArt.BubbleColors, nose.X, nose.Y, upwards: true);
+            Stamp(pixels, height, shape, CatBreedArt.BubbleColors, nose.X, nose.Y, upwards: true);
         if (look.ChristmasHat && HatSpot(look.Breed, pose) is { } hat)
-            Stamp(pixels, hat.Art, CatBreedArt.HatColors, hat.X, hat.Y);
+            Stamp(pixels, height, hat.Art, CatBreedArt.HatColors, hat.X, hat.Y);
         return pixels;
     }
 
@@ -272,7 +284,7 @@ public static class CatPixels
             top = Math.Clamp(hat.Y, 0, top);   // take the top of the hat in too
         var frame = Argb(CatPose.Sit, look);
         var icon = new uint[IconSize * IconSize];
-        for (int y = 0; y < IconSize && top + y < Height; y++)
+        for (int y = 0; y < IconSize && top + y < art.FrameHeight; y++)
             Array.Copy(frame, (top + y) * Width + left, icon, y * IconSize, IconSize);
         return icon;
     }

@@ -9,7 +9,7 @@ public class DogTests
     private static readonly CatBreed[] Dogs =
     {
         CatBreed.Mocha, CatBreed.Juniper, CatBreed.Domino, CatBreed.Pip, CatBreed.Toast,
-        CatBreed.Clover, CatBreed.Waffles, CatBreed.Hazel, CatBreed.Peaches, CatBreed.Shiba,
+        CatBreed.Clover, CatBreed.Waffles, CatBreed.Hazel, CatBreed.Peaches, CatBreed.Shiba, CatBreed.Poodle,
     };
 
     private static readonly CatPose[] BonePoses =
@@ -153,5 +153,23 @@ public class DogTests
         Assert.DoesNotContain(dog.Thanks.Concat(dog.Woken).Concat(dog.Ask), line => line.Contains("Purr") || line.Contains("Mrr"));
         foreach (var lines in new[] { cat, dog })
             Assert.All(new[] { lines.Woken, lines.GrabbedAwake, lines.Ask, lines.Thanks, lines.Sulk }, Assert.NotEmpty);
+    }
+
+    [Fact]
+    public void Only_the_poodle_has_a_taller_frame()
+    {
+        foreach (var breed in Enum.GetValues<CatBreed>())
+            Assert.Equal(breed == CatBreed.Poodle ? CatPixels.MaxHeight : CatPixels.Height, CatPixels.HeightOf(breed));
+        // Its feet are on the bottom row of the taller frame, so it stands on the taskbar like the others.
+        foreach (var pose in new[] { CatPose.Sit, CatPose.WalkA, CatPose.WalkB })
+            Assert.Contains(CatPixels.Rows(CatBreed.Poodle, pose)[CatPixels.MaxHeight - 1], c => c != '.');
+    }
+
+    [Fact]
+    public void The_poodle_goes_without_the_hat_when_held_by_the_scruff()
+    {
+        // Its head touches the top of the frame there, so the hat has nowhere to go.
+        Assert.Null(CatPixels.HatSpot(CatBreed.Poodle, CatPose.Dangle));
+        Assert.NotNull(CatPixels.HatSpot(CatBreed.Poodle, CatPose.Sit));
     }
 }

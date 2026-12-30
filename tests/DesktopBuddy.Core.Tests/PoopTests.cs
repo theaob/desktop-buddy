@@ -131,7 +131,7 @@ public class PoopTests
     {
         foreach (var breed in Enum.GetValues<CatBreed>())
             foreach (var pose in new[] { CatPose.SquatA, CatPose.SquatB })
-                Assert.Equal(CatPixels.Height, CatPixels.Rows(breed, pose).Count);
+                Assert.Equal(CatPixels.HeightOf(breed), CatPixels.Rows(breed, pose).Count);
     }
 
     [Fact]

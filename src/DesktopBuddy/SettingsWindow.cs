@@ -140,7 +140,11 @@ internal sealed class SettingsWindow : Window
             Margin = gap,
         };
         RenderOptions.SetBitmapScalingMode(preview, BitmapScalingMode.NearestNeighbor);
-        void ShowPreview() => preview.Source = CatSprite.Frame(CatPose.Sit, settings.Look);
+        void ShowPreview()
+        {
+            preview.Source = CatSprite.Frame(CatPose.Sit, settings.Look);
+            preview.Height = CatPixels.HeightOf(settings.Look.Breed) * 3;
+        }
         ShowPreview();
 
         // The name applies as you type; the buddy says hello to it once you're done typing.
@@ -271,6 +275,7 @@ internal sealed class SettingsWindow : Window
         [CatBreed.Nugget] = "Nugget, yellow chick (bird)",
         [CatBreed.Rosehip] = "Rosehip, crested red finch (bird)",
         [CatBreed.Shiba] = "Shiba (dog)",
+        [CatBreed.Poodle] = "Poodle (dog)",
     };
 
     private static readonly Dictionary<FurColor, string> FurNames = new()

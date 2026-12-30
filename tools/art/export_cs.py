@@ -1,5 +1,6 @@
 """Writes src/DesktopBuddy.Core/CatBreedArt.cs: every pose of every buddy (the original cat, the ten designed cats,
-the nine dogs, the ten birds and the sprite buddies in sprites/) as 48x32 pixel grids, with where the sweat drop, snot bubble and Christmas hat go
+the nine dogs, the ten birds and the sprite buddies in sprites/) as pixel grids 48 wide and 32 tall (a taller sprite
+buddy keeps its own height, written as FrameHeight), with where the sweat drop, snot bubble and Christmas hat go
 in each, where the tray icon is cut from, and the hat, sweat drop and bubble art themselves.
 The original cat's colours are written as recipes (a coat role plus steps), so the app can colour it in any fur
 colour and pattern picked in Settings.
@@ -8,7 +9,7 @@ import os
 import hires, cats, dogs, birds, extras, sprites
 from hires import Sym
 
-W, H = hires.W, hires.H
+W, H = hires.W, hires.H   # H is set to each buddy's own frame height while it is exported
 OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'src', 'DesktopBuddy.Core', 'CatBreedArt.cs')
 CHARS = ("abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789!#$%&()*+,-/:;<=>?@[]^_`{|}~"
          "αβγδεζηθικλμνξοπρστυφχψωΓΔΘΛΞΠΣΦΨΩ"
@@ -100,7 +101,9 @@ def main():
         lines.append(f'        [{size}] = new[] {{ ' + ', '.join(f'"{r}"' for r in rows) + ' },')
     lines += ['    };', ''] + color_map('BubbleColors', extras.BUBBLE_COLORS)
     lines += ['    public static readonly Dictionary<CatBreed, BreedFrames> All = new()', '    {']
+    global H
     for enum, poses, draw, bird in buddies():
+        H = getattr(draw, 'height', hires.H)
         frames, sweat, nose, hats, palette, drawn = {}, {}, {}, {}, {}, {}
         icon = (0, 0)
         for pose in poses:
@@ -154,9 +157,11 @@ def main():
             for c, ch in palette.items():
                 if isinstance(c, Sym): lines.append(f"                ['{ch}'] = {recipe(c)},")
             lines.append('            }),')
+        elif H != hires.H:
+            lines.append(f'            IconLeft: {icon[0]}, IconTop: {icon[1]}, FrameHeight: {H}),')
         else:
             lines.append(f'            IconLeft: {icon[0]}, IconTop: {icon[1]}),')
-        print(f'{enum}: {len(palette)} colours, sweat {len(sweat)}, nose {len(nose)}/{len(NOSE_POSES)}, hat {len(hats)}/{len(frames)}, icon {icon}')
+        print(f'{enum}: {H} tall, {len(palette)} colours, sweat {len(sweat)}, nose {len(nose)}/{len(NOSE_POSES)}, hat {len(hats)}/{len(frames)}, icon {icon}')
         assert len(palette) <= len(CHARS), f'{enum}: too many colours ({len(palette)})'
     lines += ['    };', '}', '']
     with open(OUT, 'w', newline='\n', encoding='utf-8') as f:

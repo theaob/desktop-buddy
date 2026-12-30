@@ -16,8 +16,9 @@ internal static class CatSprite
             return cached;
 
         // Palette colours are fully opaque or fully transparent, so straight ARGB is already premultiplied.
-        var bmp = new WriteableBitmap(CatPixels.Width, CatPixels.Height, 96, 96, PixelFormats.Pbgra32, null);
-        bmp.WritePixels(new Int32Rect(0, 0, CatPixels.Width, CatPixels.Height), CatPixels.Argb(pose, look, sweaty, bubble), CatPixels.Width * 4, 0);
+        int height = CatPixels.HeightOf(look.Breed);
+        var bmp = new WriteableBitmap(CatPixels.Width, height, 96, 96, PixelFormats.Pbgra32, null);
+        bmp.WritePixels(new Int32Rect(0, 0, CatPixels.Width, height), CatPixels.Argb(pose, look, sweaty, bubble), CatPixels.Width * 4, 0);
         bmp.Freeze();
         Cache[(pose, look, sweaty, bubble)] = bmp;
         return bmp;
